@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EIKEN Step 5 - SVO Sentence Builder (like / eat / drink)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Kosugi+Maru&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --accent-pink: #FF4081;
+            --accent-blue: #2196F3;
+            --accent-green: #4CAF50;
+            --accent-purple: #9C27B0;
+            --accent-orange: #FF9800;
+            --en-font: "Comic Neue", "Chalkboard SE", "Comic Sans MS", sans-serif;
+            --jp-font: "Kosugi Maru", "Hiragino Kaku Gothic ProN", sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: var(--jp-font);
+            background: linear-gradient(135deg, #fff9c4 0%, #e1f5fe 50%, #f3e5f5 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+            color: #2c3e50;
+        }
+
+        .en-text {
+            font-family: var(--en-font);
+            font-weight: 700;
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            border: 4px solid #fff;
+        }
+
+        /* 立体的なキッズ向けボタン */
+        .toy-btn {
+            border-radius: 50px;
+            font-weight: bold;
+            transition: transform 0.1s, box-shadow 0.1s;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .toy-btn:active {
+            transform: translateY(3px);
+            box-shadow: none !important;
+        }
+
+        .btn-orange { background: var(--accent-orange); color: white; box-shadow: 0 4px 0 #F57C00; }
+        .btn-purple { background: var(--accent-purple); color: white; box-shadow: 0 4px 0 #7B1FA2; }
+        .btn-green  { background: var(--accent-green);  color: white; box-shadow: 0 4px 0 #388E3C; }
+        .btn-blue   { background: var(--accent-blue);   color: white; box-shadow: 0 4px 0 #1976D2; }
+        .btn-pink   { background: var(--accent-pink);   color: white; box-shadow: 0 4px 0 #C2185B; }
+        .btn-red    { background: #e74c3c;              color: white; box-shadow: 0 4px 0 #C0392B; }
+        .btn-gray   { background: #78909C;              color: white; box-shadow: 0 4px 0 #455A64; }
+
+        .btn-red.recording {
+            background: var(--accent-green);
+            box-shadow: 0 4px 0 #388E3C;
+            animation: pulse 1s infinite;
+        }
+
+        /* 語順パズル用カラーコーディング */
+        .word-bank-svo {
+            background: #ffffff;
+            color: #1e293b;
+            border: 3px solid #cbd5e1;
+            box-shadow: 0 4px 0 #cbd5e1;
+        }
+        .word-bank-svo:hover:not(:disabled) {
+            background: #f3e5f5;
+            border-color: #9c27b0;
+        }
+        .word-bank-adv {
+            background: #ffebee;
+            color: #c62828;
+            border: 3px solid #ef5350;
+            box-shadow: 0 4px 0 #e53935;
+        }
+        .word-bank-adv:hover:not(:disabled) {
+            background: #ffcdd2;
+        }
+        .word-bank-time {
+            background: #e0f2f1;
+            color: #00695c;
+            border: 3px solid #26a69a;
+            box-shadow: 0 4px 0 #00897b;
+        }
+        .word-bank-time:hover:not(:disabled) {
+            background: #b2dfdb;
+        }
+
+        .word-ans-svo  { background: #9C27B0; color: #fff; box-shadow: 0 4px 0 #7B1FA2; }
+        .word-ans-adv  { background: #e53935; color: #fff; box-shadow: 0 4px 0 #b71c1c; }
+        .word-ans-time { background: #00897b; color: #fff; box-shadow: 0 4px 0 #004d40; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.35s ease-out forwards;
+        }
+
+        /* 選択肢カード（絵文字＋英語のみスッキリ大きく！） */
+        .choice-card {
+            background: #ffffff;
+            border: 3px solid #E0E0E0;
+            border-radius: 22px;
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.12s;
+            box-shadow: 0 4px 0 #E0E0E0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .choice-card:hover {
+            border-color: var(--accent-orange);
+            background: #FFFDE7;
+        }
+        .choice-card.selected {
+            background: #FF9800;
+            color: #ffffff;
+            border-color: #F57C00;
+            box-shadow: 0 4px 0 #E65100;
+            transform: translateY(-2px);
+        }
+
+        /* ジャンルタブ */
+        .genre-tab {
+            border-radius: 20px;
+            padding: 8px 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border: 3px solid #E0E0E0;
+            background: #fff;
+            color: #546E7A;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .genre-tab.active {
+            background: var(--accent-purple);
+            color: #fff;
+            border-color: #7B1FA2;
+            box-shadow: 0 3px 0 #4A148C;
+        }
+        .genre-tab.done:not(.active) {
+            background: #E8F5E9;
+            color: #2E7D32;
+            border-color: #81C784;
+        }
+
+        /* 🖨️ 印刷専用スタイル（A4縦1枚にゆったり＆書きやすい行間！） */
+        .print-only { display: none; }
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm;
+            }
+            .no-print { display: none !important; }
+            body {
+                background: #fff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                display: block !important;
+            }
+            .print-only {
+                display: block !important;
+                width: 100%;
+                color: #000 !important;
+            }
+            .print-section-title {
+                font-size: 11.5pt;
+                font-weight: bold;
+                background: #f2f2f2;
+                padding: 5px 10px;
+                border-left: 4px solid #000;
+                margin: 0 0 10px 0;
+            }
+            .print-write-row {
+                margin-bottom: 13px;
+                font-size: 12pt;
+                line-height: 1.4;
+            }
+            .print-hint-sub {
+                display: block;
+                font-size: 9pt;
+                color: #555;
+                margin-top: 2px;
+                padding-left: 24px;
+            }
+            .print-puzzle-row {
+                margin-bottom: 15px;
+                font-size: 11pt;
+            }
+            .print-answer-line {
+                margin-top: 8px;
+                padding-left: 14px;
+                font-size: 12pt;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center">
+
+    <div class="no-print w-full max-w-4xl">
+        <!-- トップバー -->
+        <div class="flex items-center justify-between mb-3 px-2">
+            <div class="flex items-center gap-2">
+                <span class="bg-pink-500 text-white font-bold text-xs md:text-sm px-3.5 py-1.5 rounded-full shadow">
+                    ⭐ EIKEN Step 5
+                </span>
+                <span class="font-bold text-slate-700 text-sm md:text-lg">SVOのえいごをつくろう！</span>
+            </div>
+            <div id="stepBadge" class="hidden bg-purple-600 text-white font-bold text-sm md:text-base px-4 py-1.5 rounded-full shadow">
+                Step 1 / 3
+            </div>
+        </div>
+
+        <!-- 1. START SCREEN -->
+        <div id="startScreen" class="main-card p-6 md:p-10 text-center max-w-2xl mx-auto">
+            <div class="text-5xl md:text-6xl mb-3">🎈🧩✨</div>
+            <h1 class="en-text text-3xl md:text-4xl text-purple-700 mb-2">SVO Sentence Builder</h1>
+            <p class="text-base md:text-lg font-bold text-orange-600 mb-6">「だれが ＋ どうする ＋ なにを」のえいごをつくろう！</p>
+
+            <div class="bg-sky-50 border-3 border-sky-200 rounded-3xl p-5 text-left mb-7 space-y-3">
+                <p class="font-bold text-sky-900 text-base">🎯 きょうの 3つのチャレンジ！</p>
+                <div class="space-y-2 text-sm md:text-base text-slate-700">
+                    <p>① <span class="font-bold text-purple-700">じぶんだけの文づくり：</span>すきな教科・動物・フルーツ・色・朝ごはんをえらんで、えいごをしゃべってみよう！</p>
+                    <p>② <span class="font-bold text-orange-600">ならべかえパズル：</span><span class="en-text text-pink-600">usually</span>（ふだんは）を入れるばしょをマスターしよう！</p>
+                    <p>③ <span class="font-bold text-pink-600">ボス戦チャレンジ：</span>「いま〜している（現在進行形）」をふくしゅうしてから、<span class="en-text text-purple-700">but</span> でガチャンと合体させよう！</p>
+                </div>
+            </div>
+
+            <button onclick="startActivity()" class="toy-btn btn-orange text-xl md:text-2xl px-10 py-4">
+                <i class="fa-solid fa-play"></i> Start! (スタート)
+            </button>
+        </div>
+
+        <!-- 2. STEP 1: SENTENCE BUILDER -->
+        <div id="step1Screen" class="hidden space-y-4">
+            <!-- 6ジャンルタブ -->
+            <div class="grid grid-cols-3 md:grid-cols-6 gap-2">
+                <button onclick="selectBuilderCard(0)" id="tab0" class="genre-tab">① 教科</button>
+                <button onclick="selectBuilderCard(1)" id="tab1" class="genre-tab">② 動物</button>
+                <button onclick="selectBuilderCard(2)" id="tab2" class="genre-tab">③ フルーツ</button>
+                <button onclick="selectBuilderCard(3)" id="tab3" class="genre-tab">④ 色</button>
+                <button onclick="selectBuilderCard(4)" id="tab4" class="genre-tab">⑤ たべる</button>
+                <button onclick="selectBuilderCard(5)" id="tab5" class="genre-tab">⑥ のむ</button>
+            </div>
+
+            <div class="main-card p-5 md:p-8 space-y-5">
+                <div class="text-center">
+                    <span id="builderTag" class="en-text inline-block bg-purple-100 text-purple-700 text-sm px-3 py-1 rounded-full mb-1"></span>
+                    <h2 id="builderTitle" class="text-xl md:text-2xl font-bold text-slate-800"></h2>
+                    <p id="builderHint" class="text-xs md:text-sm text-orange-700 font-bold mt-1"></p>
+                </div>
+
+                <!-- センテンス表示ボックス -->
+                <div class="bg-amber-50 border-3 border-dashed border-amber-300 rounded-3xl p-4 md:p-6 text-center space-y-3">
+                    <div class="en-text flex flex-wrap items-center justify-center gap-2 md:gap-3 text-2xl md:text-4xl text-slate-800">
+                        <span class="bg-sky-100 text-sky-800 px-3.5 py-1.5 rounded-2xl border-2 border-sky-300">I</span>
+                        <span id="formulaAdv" class="hidden bg-red-100 text-red-700 px-3.5 py-1.5 rounded-2xl border-2 border-red-400 text-xl md:text-3xl">usually</span>
+                        <span id="formulaVerb" class="bg-purple-100 text-purple-800 px-3.5 py-1.5 rounded-2xl border-2 border-purple-300">like</span>
+                        <span id="formulaObj" class="bg-orange-500 text-white px-4 py-1.5 rounded-2xl shadow min-w-[140px] inline-block">______</span>
+                        <span id="formulaTail" class="text-teal-700 text-xl md:text-3xl"></span>
+                    </div>
+
+                    <p id="formulaJapanese" class="text-base md:text-lg font-bold text-slate-700">下のボタンからすきなものをえらんでね！</p>
+
+                    <!-- 音声コントロール -->
+                    <div id="builderAudioBar" class="hidden pt-2 flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="speakBuilderSentence()" class="toy-btn btn-purple px-6 py-3 text-base md:text-lg">
+                            <i class="fa-solid fa-volume-high"></i> Listen
+                        </button>
+                        <button id="recBtn1" onclick="toggleRecording('1')" class="toy-btn btn-red px-6 py-3 text-base md:text-lg">
+                            <i class="fa-solid fa-microphone"></i> <span id="recBtnText1">Record</span>
+                        </button>
+                        <button id="playUserBtn1" onclick="playUserVoice()" class="toy-btn btn-blue px-6 py-3 text-base md:text-lg hidden">
+                            <i class="fa-solid fa-play"></i> My Voice
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 選択肢ボタン（絵文字＋英語のみ！） -->
+                <div id="choicesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+                <!-- ナビゲーション -->
+                <div class="flex justify-between items-center pt-3">
+                    <button id="prevBuilderBtn" onclick="prevBuilderCard()" class="toy-btn btn-gray px-6 py-3 text-base">
+                        ◀ Back
+                    </button>
+                    <button id="nextBuilderBtn" onclick="nextBuilderCard()" class="toy-btn btn-green px-7 py-3 text-base md:text-lg">
+                        <span id="nextBuilderText">Next ▶</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. STEP 2: WORD ORDER PUZZLE -->
+        <div id="step2Screen" class="hidden space-y-4">
+            <div class="main-card p-6 md:p-8 text-center space-y-5">
+                <div class="flex justify-between items-center">
+                    <span class="bg-orange-500 text-white font-bold text-xs md:text-sm px-3.5 py-1 rounded-full">STEP 2 パズル</span>
+                    <span id="puzzleCounter" class="bg-purple-600 text-white font-bold text-sm px-4 py-1 rounded-full">1 / 4</span>
+                </div>
+
+                <div>
+                    <p class="text-xs md:text-sm font-bold text-slate-500 mb-1">たんごをタッチして、ただしいじゅんばんにならべよう！</p>
+                    <h2 id="puzzleJapanese" class="text-xl md:text-2xl font-bold text-slate-800"></h2>
+                    <div class="flex flex-wrap justify-center gap-2 mt-2 text-xs font-bold">
+                        <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-300">むらさき：SVOのほねぐみ</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-300">あか：SとVのあいだ（usually）</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-300">みどり：いちばんうしろ（とき）</span>
+                    </div>
+                </div>
+
+                <!-- 答えの枠 -->
+                <div id="puzzleAnswerBox" class="min-h-[76px] bg-sky-50 border-3 border-dashed border-sky-300 rounded-3xl p-3 flex flex-wrap items-center justify-center gap-2.5"></div>
+
+                <!-- 単語ボタン -->
+                <div id="puzzleWordBank" class="flex flex-wrap items-center justify-center gap-3 py-2"></div>
+
+                <!-- 結果メッセージ -->
+                <div id="puzzleFeedback" class="hidden rounded-2xl p-4 space-y-1">
+                    <p id="puzzleFeedbackText" class="text-lg md:text-xl font-bold"></p>
+                    <p id="puzzleGrammarNote" class="text-xs md:text-sm font-bold"></p>
+                </div>
+
+                <!-- ボタン -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <button onclick="resetCurrentPuzzle()" class="toy-btn btn-gray px-6 py-3 text-base">
+                        <i class="fa-solid fa-rotate-left"></i> やりなおす
+                    </button>
+                    <button id="checkPuzzleBtn" onclick="checkPuzzle()" class="toy-btn btn-orange px-8 py-3 text-base md:text-lg">
+                        <i class="fa-solid fa-check"></i> こたえあわせ
+                    </button>
+                    <button id="nextPuzzleBtn" onclick="nextPuzzle()" class="toy-btn btn-green px-8 py-3 text-base md:text-lg hidden">
+                        Next ▶
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. STEP 3: BOSS CHALLENGE (復習パズル → butで合体！) -->
+        <div id="step3Screen" class="hidden space-y-4">
+            <div class="main-card p-6 md:p-8 space-y-5">
+                <div class="flex justify-between items-center">
+                    <span class="bg-pink-500 text-white font-bold text-xs md:text-sm px-3.5 py-1 rounded-full">🔥 STEP 3 ボス戦</span>
+                    <span id="bossCounter" class="bg-purple-600 text-white font-bold text-sm px-4 py-1 rounded-full">1 / 3</span>
+                </div>
+
+                <!-- PHASE A: 現在進行形の復習ミニパズル -->
+                <div id="bossReviewPhase" class="space-y-5 text-center">
+                    <div class="inline-block bg-amber-100 text-amber-800 border-2 border-amber-300 font-bold text-xs md:text-sm px-4 py-1 rounded-full">
+                        ✨ まずはふくしゅう！「いま・きょう 〜している」をつくろう！
+                    </div>
+
+                    <div class="bg-amber-50 border-3 border-amber-300 rounded-3xl p-5 max-w-lg mx-auto space-y-2">
+                        <div id="bossReviewEmoji" class="text-5xl">🍚</div>
+                        <h3 id="bossReviewJp" class="text-lg md:text-xl font-bold text-slate-800"></h3>
+                        <p class="text-xs font-bold text-orange-700">ヒント：I のうしろは <span class="en-text text-base text-pink-600">am</span> ＋ <span class="en-text text-base text-purple-700">〜ing</span> だったね！</p>
+                    </div>
+
+                    <!-- 復習パズル解答枠 -->
+                    <div id="bossPuzzleAnswerBox" class="min-h-[72px] bg-sky-50 border-3 border-dashed border-sky-300 rounded-3xl p-3 flex flex-wrap items-center justify-center gap-2.5"></div>
+
+                    <!-- 復習パズル単語ボタン -->
+                    <div id="bossPuzzleWordBank" class="flex flex-wrap items-center justify-center gap-3 py-1"></div>
+
+                    <div id="bossPuzzleError" class="hidden text-rose-600 font-bold text-sm md:text-base">
+                        おしい！ I am 〜ing today. のじゅんばんにならべてみよう！
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                        <button onclick="resetBossPuzzle()" class="toy-btn btn-gray px-6 py-3 text-base">
+                            <i class="fa-solid fa-rotate-left"></i> やりなおす
+                        </button>
+                        <button onclick="checkBossPuzzle()" class="toy-btn btn-orange px-8 py-3 text-base md:text-lg">
+                            <i class="fa-solid fa-check"></i> できた！
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PHASE B: 2つの文を並べて but で合体！ -->
+                <div id="bossCombinePhase" class="hidden space-y-5">
+                    <div class="text-center">
+                        <span class="inline-block bg-emerald-100 text-emerald-800 border-2 border-emerald-300 font-bold text-xs md:text-sm px-4 py-1 rounded-full">
+                            🎉 ふくしゅうクリア！ 2つの文を <span class="en-text text-base text-pink-600">but</span>（でも）で合体させよう！
+                        </span>
+                    </div>
+
+                    <!-- 2コマ比較カード -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-sky-50 border-3 border-sky-300 rounded-3xl p-4 text-center space-y-1.5">
+                            <span class="inline-block bg-sky-600 text-white text-xs font-bold px-3 py-0.5 rounded-full">① USUALLY（いつものこと）</span>
+                            <div id="bossLeftEmoji" class="text-4xl py-1">🍞</div>
+                            <p id="bossLeftJp" class="text-sm font-bold text-slate-700"></p>
+                            <div id="bossLeftEnBox" class="en-text bg-white rounded-2xl py-2.5 px-3 border-2 border-sky-200 text-xl md:text-2xl text-sky-900"></div>
+                        </div>
+
+                        <div class="bg-amber-50 border-3 border-amber-300 rounded-3xl p-4 text-center space-y-1.5">
+                            <span class="inline-block bg-orange-500 text-white text-xs font-bold px-3 py-0.5 rounded-full">② TODAY（きょうしていること）</span>
+                            <div id="bossRightEmoji" class="text-4xl py-1">🍚</div>
+                            <p id="bossRightJp" class="text-sm font-bold text-slate-700"></p>
+                            <div id="bossRightEnBox" class="en-text bg-white rounded-2xl py-2.5 px-3 border-2 border-amber-300 text-xl md:text-2xl text-orange-900"></div>
+                        </div>
+                    </div>
+
+                    <!-- 合体ボタン -->
+                    <div id="combineBtnContainer" class="text-center pt-1">
+                        <button onclick="combineWithBut()" class="toy-btn btn-pink px-9 py-4 text-lg md:text-xl">
+                            ⚡ <span class="en-text text-2xl mx-1">but</span> でガチャンと合体！
+                        </button>
+                    </div>
+
+                    <!-- 合体後の完成センテンス＆音声 -->
+                    <div id="bossCombinedResult" class="hidden pop-in bg-emerald-50 border-3 border-emerald-400 rounded-3xl p-5 text-center space-y-4">
+                        <div>
+                            <span class="inline-block bg-emerald-600 text-white text-xs font-bold px-3 py-0.5 rounded-full mb-2">✨ 合体かんせい！</span>
+                            <p id="bossFullEn" class="en-text text-2xl md:text-3xl text-slate-900 leading-relaxed"></p>
+                            <p id="bossFullJp" class="text-sm md:text-base font-bold text-emerald-900 mt-1"></p>
+                        </div>
+
+                        <div id="bossNote" class="bg-white rounded-2xl p-3 text-xs md:text-sm font-bold text-slate-700 border-2 border-emerald-200"></div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-3">
+                            <button onclick="speakBossSentence()" class="toy-btn btn-purple px-6 py-3 text-base md:text-lg">
+                                <i class="fa-solid fa-volume-high"></i> Listen
+                            </button>
+                            <button id="recBtn3" onclick="toggleRecording('3')" class="toy-btn btn-red px-6 py-3 text-base md:text-lg">
+                                <i class="fa-solid fa-microphone"></i> <span id="recBtnText3">Record</span>
+                            </button>
+                            <button id="playUserBtn3" onclick="playUserVoice()" class="toy-btn btn-blue px-6 py-3 text-base md:text-lg hidden">
+                                <i class="fa-solid fa-play"></i> My Voice
+                            </button>
+                        </div>
+
+                        <div class="pt-2">
+                            <button onclick="nextBossChallenge()" class="toy-btn btn-green px-9 py-3.5 text-lg">
+                                <span id="nextBossBtnText">Next ▶</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. FINISH SCREEN -->
+        <div id="finishScreen" class="hidden main-card p-6 md:p-10 text-center space-y-6">
+            <div class="text-6xl">🏆🎉🌟</div>
+            <div>
+                <h2 class="en-text text-3xl md:text-4xl text-purple-700 mb-2">Great Job!</h2>
+                <p class="text-base md:text-lg font-bold text-slate-700">ぜんぶクリア！ じぶんだけのえいごが 6つできたね！</p>
+            </div>
+
+            <div class="bg-amber-50 border-3 border-amber-200 rounded-3xl p-5 text-left max-w-xl mx-auto space-y-2">
+                <p class="font-bold text-orange-800 text-base">✨ きみがつくったえいごリスト</p>
+                <ul id="createdSummaryList" class="space-y-2 text-base md:text-lg"></ul>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <button onclick="restartAll()" class="toy-btn btn-gray px-6 py-3 text-base">
+                    <i class="fa-solid fa-rotate-left"></i> もういちど
+                </button>
+                <button onclick="window.print()" class="toy-btn btn-purple px-7 py-3 text-base">
+                    <i class="fa-solid fa-print"></i> プリントをいんさつ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 隠しオーディオプレイヤー -->
+    <audio id="userAudioPlayer" style="display:none;"></audio>
+
+    <!-- 🖨️ 印刷専用レイアウト (Cmd+P：小1が書きやすいゆったり行間！) -->
+    <div class="print-only">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:18px;">
+            <div>
+                <h1 style="font-family:var(--en-font); font-size:20pt; margin:0;">EIKEN Step 5: SVO Sentence Builder</h1>
+                <p style="font-size:10pt; margin:3px 0 0;">「だれが ＋ どうする ＋ なにを」のえいごをかいてみよう！</p>
+            </div>
+            <div style="font-size:11pt;">Name: _______________________</div>
+        </div>
+
+        <h2 class="print-section-title">1. じぶんのえいごをかいてみよう！</h2>
+        <div style="padding-left:10px; margin-bottom:20px;">
+            <div class="print-write-row">
+                (1) <span class="en-text" style="font-size:13pt;">I like _____________________________________.</span>
+                <span class="print-hint-sub">（教科：math, English, P.E., music, science, art など）</span>
+            </div>
+            <div class="print-write-row">
+                (2) <span class="en-text" style="font-size:13pt;">I like _____________________________________.</span>
+                <span class="print-hint-sub">（動物：dogs, cats, pandas, rabbits, hamsters など）</span>
+            </div>
+            <div class="print-write-row">
+                (3) <span class="en-text" style="font-size:13pt;">I like _____________________________________.</span>
+                <span class="print-hint-sub">（フルーツ：apples, bananas, strawberries, tomatoes など）</span>
+            </div>
+            <div class="print-write-row">
+                (4) <span class="en-text" style="font-size:13pt;">I like _____________________________________.</span>
+                <span class="print-hint-sub">（色：blue, red, pink, green, yellow, black など）</span>
+            </div>
+            <div class="print-write-row">
+                (5) <span class="en-text" style="font-size:13pt;">I usually eat _______________________ for breakfast.</span>
+                <span class="print-hint-sub">（たべもの：toast, rice, eggs, bananas, yogurt など）</span>
+            </div>
+            <div class="print-write-row">
+                (6) <span class="en-text" style="font-size:13pt;">I usually drink _____________________ for breakfast.</span>
+                <span class="print-hint-sub">（のみもの：milk, water, orange juice, green tea など）</span>
+            </div>
+        </div>
+
+        <h2 class="print-section-title">2. ならべかえパズル：ただしいじゅんばんにかこう！</h2>
+        <div style="padding-left:10px; margin-bottom:20px;">
+            <div class="print-puzzle-row">
+                <div>(1) 私はふだんトーストを食べます。 <span class="en-text" style="font-size:12pt;">[ eat / I / toast / usually ]</span></div>
+                <div class="print-answer-line">→ ___________________________________________________________.</div>
+            </div>
+            <div class="print-puzzle-row">
+                <div>(2) 私はふだん牛乳を飲みます。 <span class="en-text" style="font-size:12pt;">[ milk / usually / I / drink ]</span></div>
+                <div class="print-answer-line">→ ___________________________________________________________.</div>
+            </div>
+            <div class="print-puzzle-row">
+                <div>(3) 私は今日ご飯を食べています。 <span class="en-text" style="font-size:12pt;">[ eating / am / I / rice / today ]</span></div>
+                <div class="print-answer-line">→ ___________________________________________________________.</div>
+            </div>
+        </div>
+
+        <h2 class="print-section-title">3. ボス戦チャレンジ！but で合体！</h2>
+        <div style="padding-left:10px;">
+            <div style="border:1.5px solid #666; border-radius:10px; padding:12px 14px;">
+                <div class="en-text" style="font-size:14pt;">I usually eat toast, but I am eating rice today.</div>
+                <div style="font-size:10pt; color:#333; margin-top:4px;">私はふだんトーストを食べますが、今日はご飯を食べています。</div>
+                <div style="font-size:9.5pt; color:#555; margin-top:10px;">
+                    ★なぞってれんしゅう： <span class="en-text" style="font-size:13.5pt; color:#bbb; letter-spacing:0.5px;">I usually eat toast, but I am eating rice today.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+// --- DATA ---
+const builderCards = [
+    {
+        tag: "Pattern 1: I like + [教科]",
+        title: "すきな「教科」をえらんでみよう！",
+        hint: "💡 like は「ずっと思っているきもち」だから、いつも現在形！",
+        adv: "",
+        verb: "like",
+        tail: ".",
+        jpPrefix: "私は",
+        jpSuffix: "が好きです。",
+        choices: [
+            { en: "math", jp: "さんすう", emoji: "🔢" },
+            { en: "English", jp: "えいご", emoji: "🔤" },
+            { en: "science", jp: "りか", emoji: "🔬" },
+            { en: "music", jp: "おんがく", emoji: "🎵" },
+            { en: "art", jp: "ずこう", emoji: "🎨" },
+            { en: "P.E.", jp: "たいいく", emoji: "🏃" },
+            { en: "social studies", jp: "しゃかい", emoji: "🗺️" },
+            { en: "lunch time", jp: "きゅうしょくの時間", emoji: "🍱" }
+        ]
+    },
+    {
+        tag: "Pattern 2: I like + [動物]",
+        title: "すきな「動物」をえらんでみよう！",
+        hint: "💡 動物がすきなときは、おしりに -s をつけるよ！",
+        adv: "",
+        verb: "like",
+        tail: ".",
+        jpPrefix: "私は",
+        jpSuffix: "が好きです。",
+        choices: [
+            { en: "dogs", jp: "いぬ", emoji: "🐶" },
+            { en: "cats", jp: "ねこ", emoji: "🐱" },
+            { en: "pandas", jp: "パンダ", emoji: "🐼" },
+            { en: "rabbits", jp: "うさぎ", emoji: "🐰" },
+            { en: "hamsters", jp: "ハムスター", emoji: "🐹" },
+            { en: "dolphins", jp: "イルカ", emoji: "🐬" },
+            { en: "penguins", jp: "ペンギン", emoji: "🐧" },
+            { en: "dinosaurs", jp: "きょうりゅう", emoji: "🦖" }
+        ]
+    },
+    {
+        tag: "Pattern 3: I like + [フルーツ]",
+        title: "すきな「フルーツ」をえらんでみよう！",
+        hint: "💡 フルーツもたくさんあるから、おしりに -s をつけるよ！",
+        adv: "",
+        verb: "like",
+        tail: ".",
+        jpPrefix: "私は",
+        jpSuffix: "が好きです。",
+        choices: [
+            { en: "apples", jp: "りんご", emoji: "🍎" },
+            { en: "bananas", jp: "バナナ", emoji: "🍌" },
+            { en: "strawberries", jp: "いちご", emoji: "🍓" },
+            { en: "grapes", jp: "ぶどう", emoji: "🍇" },
+            { en: "oranges", jp: "オレンジ", emoji: "🍊" },
+            { en: "peaches", jp: "もも", emoji: "🍑" },
+            { en: "melons", jp: "メロン", emoji: "🍈" },
+            { en: "tomatoes", jp: "トマト", emoji: "🍅" }
+        ]
+    },
+    {
+        tag: "Pattern 4: I like + [色]",
+        title: "すきな「色」をえらんでみよう！",
+        hint: "💡 色はかぞえられないから -s はつけないよ！",
+        adv: "",
+        verb: "like",
+        tail: ".",
+        jpPrefix: "私は",
+        jpSuffix: "が好きです。",
+        choices: [
+            { en: "blue", jp: "あお", emoji: "🔵" },
+            { en: "red", jp: "あか", emoji: "🔴" },
+            { en: "pink", jp: "ピンク", emoji: "💗" },
+            { en: "green", jp: "みどり", emoji: "🟢" },
+            { en: "yellow", jp: "きいろ", emoji: "🟡" },
+            { en: "purple", jp: "むらさき", emoji: "🟣" },
+            { en: "orange", jp: "オレンジ", emoji: "🟠" },
+            { en: "black", jp: "くろ", emoji: "⚫" }
+        ]
+    },
+    {
+        tag: "Pattern 5: I usually eat + [たべもの]",
+        title: "ふだん朝ごはんに「たべるもの」をえらぼう！",
+        hint: "💡 usually（ふだんは）は eat のすぐ前におくよ！",
+        adv: "usually",
+        verb: "eat",
+        tail: "for breakfast.",
+        jpPrefix: "私はふだん朝ごはんに",
+        jpSuffix: "を食べます。",
+        choices: [
+            { en: "toast", jp: "トースト", emoji: "🍞" },
+            { en: "rice", jp: "ごはん", emoji: "🍚" },
+            { en: "eggs", jp: "たまご", emoji: "🍳" },
+            { en: "bananas", jp: "バナナ", emoji: "🍌" },
+            { en: "yogurt", jp: "ヨーグルト", emoji: "🥣" },
+            { en: "cereal", jp: "シリアル", emoji: "🌽" },
+            { en: "chocolate", jp: "チョコレート", emoji: "🍫" },
+            { en: "ice cream", jp: "アイスクリーム", emoji: "🍨" },
+            { en: "ramen", jp: "ラーメン", emoji: "🍜" }
+        ]
+    },
+    {
+        tag: "Pattern 6: I usually drink + [のみもの]",
+        title: "ふだん朝ごはんに「のむもの」をえらぼう！",
+        hint: "💡 eat とおなじカタチ！ のみものを入れかえるだけ！",
+        adv: "usually",
+        verb: "drink",
+        tail: "for breakfast.",
+        jpPrefix: "私はふだん朝ごはんに",
+        jpSuffix: "を飲みます。",
+        choices: [
+            { en: "milk", jp: "ぎゅうにゅう", emoji: "🥛" },
+            { en: "water", jp: "おみず", emoji: "💧" },
+            { en: "orange juice", jp: "オレンジジュース", emoji: "🧃" },
+            { en: "apple juice", jp: "りんごジュース", emoji: "🍎" },
+            { en: "green tea", jp: "おちゃ", emoji: "🍵" },
+            { en: "hot chocolate", jp: "ココア", emoji: "☕" },
+            { en: "cola", jp: "コーラ", emoji: "🥤" }
+        ]
+    }
+];
+
+const puzzles = [
+    {
+        japanese: "私はえいごが好きです。",
+        words: ["I", "like", "English"],
+        answer: "I like English",
+        note: "I（だれが）＋ like（どうする）＋ English（なにを）のじゅんばんだよ！"
+    },
+    {
+        japanese: "私はふだんトーストを食べます。",
+        words: ["I", "usually", "eat", "toast"],
+        answer: "I usually eat toast",
+        note: "usually（ふだんは）は、eat のすぐ前におくよ！"
+    },
+    {
+        japanese: "私はふだんぎゅうにゅうを飲みます。",
+        words: ["I", "usually", "drink", "milk"],
+        answer: "I usually drink milk",
+        note: "eat が drink にかわっても、usually のばしょはおなじだね！"
+    },
+    {
+        japanese: "私はふだん朝ごはんにごはんを食べます。",
+        words: ["I", "usually", "eat", "rice", "for breakfast"],
+        answer: "I usually eat rice for breakfast",
+        note: "「朝ごはんに（for breakfast）」はいちばんうしろにおくよ！"
+    }
+];
+
+// ボス戦データ
+const bossChallenges = [
+    {
+        reviewEmoji: "🍚",
+        reviewJp: "私はきょう、ごはんを食べています。",
+        reviewWords: ["I", "am", "eating", "rice", "today"],
+        reviewAnswer: "I am eating rice today",
+        leftEmoji: "🍞",
+        leftJp: "ふだんはトーストを食べる",
+        leftEn: "I usually eat toast.",
+        rightEmoji: "🍚",
+        rightJp: "きょうはごはんを食べている",
+        rightEn: "I am eating rice today.",
+        combinedHtml: `I usually eat toast, <span class="bg-pink-500 text-white px-2.5 py-0.5 rounded-xl mx-1">but</span> I am eating rice today.`,
+        fullEn: "I usually eat toast, but I am eating rice today.",
+        fullJp: "私はふだんトーストを食べますが、今日はご飯を食べています。",
+        note: "💡 いつものことは eat、きょう・いましていることは am eating！ 2つの文を but（でも）でつなげたよ！"
+    },
+    {
+        reviewEmoji: "🧃",
+        reviewJp: "私はきょう、オレンジジュースを飲んでいます。",
+        reviewWords: ["I", "am", "drinking", "orange juice", "today"],
+        reviewAnswer: "I am drinking orange juice today",
+        leftEmoji: "🥛",
+        leftJp: "ふだんはぎゅうにゅうを飲む",
+        leftEn: "I usually drink milk.",
+        rightEmoji: "🧃",
+        rightJp: "きょうはオレンジジュースを飲んでいる",
+        rightEn: "I am drinking orange juice today.",
+        combinedHtml: `I usually drink milk, <span class="bg-pink-500 text-white px-2.5 py-0.5 rounded-xl mx-1">but</span> I am drinking orange juice today.`,
+        fullEn: "I usually drink milk, but I am drinking orange juice today.",
+        fullJp: "私はふだん牛乳を飲みますが、今日はオレンジジュースを飲んでいます。",
+        note: "💡 drink（いつも飲む）と am drinking（きょう飲んでいる）のきりかえバッチリ！"
+    },
+    {
+        reviewEmoji: "🍕",
+        reviewJp: "私はきょう、ピザを食べています。",
+        reviewWords: ["I", "am", "eating", "pizza", "today"],
+        reviewAnswer: "I am eating pizza today",
+        leftEmoji: "🍜",
+        leftJp: "ふだんはラーメンを食べる",
+        leftEn: "I usually eat ramen.",
+        rightEmoji: "🍕",
+        rightJp: "きょうはピザを食べている",
+        rightEn: "I am eating pizza today.",
+        combinedHtml: `I usually eat ramen, <span class="bg-pink-500 text-white px-2.5 py-0.5 rounded-xl mx-1">but</span> I am eating pizza today.`,
+        fullEn: "I usually eat ramen, but I am eating pizza today.",
+        fullJp: "私はふだんラーメンを食べますが、今日はピザを食べています。",
+        note: "💡 じぶんでつくった現在進行形の文を but で合体できたね！ 5級レベル合格！"
+    }
+];
+
+// --- STATE ---
+let currentBuilderIdx = 0;
+let selectedChoices = new Array(builderCards.length).fill(null);
+let currentPuzzleIdx = 0;
+let currentPuzzleSelection = [];
+let shuffledWords = [];
+
+let currentBossIdx = 0;
+let bossPuzzleSelection = [];
+let bossShuffledWords = [];
+
+// --- VOICE SYNTHESIS ---
+let preferredVoice = null;
+
+function loadVoices() {
+    const voices = window.speechSynthesis.getVoices();
+    preferredVoice = voices.find(v => v.lang === "en-US" && v.name.includes("Google US English")) ||
+                     voices.find(v => v.lang === "en-US" && v.name.includes("Samantha")) ||
+                     voices.find(v => v.lang.startsWith("en-US") && (v.name.includes("Female") || v.name.includes("Zira"))) ||
+                     voices.find(v => v.lang.startsWith("en"));
+}
+if (typeof window !== 'undefined' && window.speechSynthesis) {
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+    loadVoices();
+}
+
+function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const uttr = new SpeechSynthesisUtterance(text);
+    if (preferredVoice) uttr.voice = preferredVoice;
+    uttr.lang = "en-US";
+    uttr.rate = 0.70;
+    uttr.pitch = 1.05;
+    synth.speak(uttr);
+}
+
+// --- RECORDING ---
+let mediaRecorder = null;
+let audioChunks = [];
+let userAudioUrl = null;
+let isRecording = false;
+let activeRecordId = null;
+
+async function toggleRecording(id) {
+    if (isRecording) {
+        stopRecording();
+    } else {
+        await startRecording(id);
+    }
+}
+
+async function startRecording(id) {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        activeRecordId = id;
+
+        mediaRecorder.ondataavailable = e => {
+            if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+            stream.getTracks().forEach(track => track.stop());
+            const blob = new Blob(audioChunks, { type: 'audio/wav' });
+            userAudioUrl = URL.createObjectURL(blob);
+            document.getElementById('userAudioPlayer').src = userAudioUrl;
+            const playBtn = document.getElementById(`playUserBtn${id}`);
+            if (playBtn) playBtn.classList.remove('hidden');
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        const btn = document.getElementById(`recBtn${id}`);
+        const btnText = document.getElementById(`recBtnText${id}`);
+        if (btn) btn.classList.add('recording');
+        if (btnText) btnText.textContent = "Stop";
+    } catch (err) {
+        alert("マイクをつかう許可（きょか）をオンにしてね！");
+    }
+}
+
+function stopRecording() {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+    }
+    isRecording = false;
+    if (activeRecordId) {
+        const btn = document.getElementById(`recBtn${activeRecordId}`);
+        const btnText = document.getElementById(`recBtnText${activeRecordId}`);
+        if (btn) btn.classList.remove('recording');
+        if (btnText) btnText.textContent = "Record";
+    }
+    activeRecordId = null;
+}
+
+function playUserVoice() {
+    const player = document.getElementById('userAudioPlayer');
+    if (player && player.src) player.play();
+}
+
+function resetRecordingUI() {
+    stopRecording();
+    userAudioUrl = null;
+    ['1', '3'].forEach(id => {
+        const playBtn = document.getElementById(`playUserBtn${id}`);
+        if (playBtn) playBtn.classList.add('hidden');
+    });
+}
+
+// --- NAVIGATION ---
+function startActivity() {
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('stepBadge').classList.remove('hidden');
+    showStep1();
+}
+
+function hideAllScreens() {
+    ['startScreen', 'step1Screen', 'step2Screen', 'step3Screen', 'finishScreen'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+    });
+}
+
+// --- STEP 1: BUILDER ---
+function showStep1() {
+    hideAllScreens();
+    document.getElementById('step1Screen').classList.remove('hidden');
+    document.getElementById('stepBadge').textContent = "Step 1 / 3";
+    selectBuilderCard(currentBuilderIdx);
+}
+
+function selectBuilderCard(idx) {
+    currentBuilderIdx = idx;
+    resetRecordingUI();
+
+    for (let i = 0; i < builderCards.length; i++) {
+        const tab = document.getElementById(`tab${i}`);
+        tab.className = "genre-tab";
+        if (i === idx) tab.classList.add('active');
+        else if (selectedChoices[i]) tab.classList.add('done');
+    }
+
+    const card = builderCards[idx];
+    document.getElementById('builderTag').textContent = card.tag;
+    document.getElementById('builderTitle').textContent = card.title;
+    document.getElementById('builderHint').textContent = card.hint;
+
+    const advEl = document.getElementById('formulaAdv');
+    if (card.adv) {
+        advEl.textContent = card.adv;
+        advEl.classList.remove('hidden');
+    } else {
+        advEl.classList.add('hidden');
+    }
+
+    document.getElementById('formulaVerb').textContent = card.verb;
+    const tailEl = document.getElementById('formulaTail');
+    tailEl.textContent = card.tail;
+    if (card.tail && card.tail !== '.') {
+        tailEl.className = "bg-teal-100 text-teal-800 px-3.5 py-1.5 rounded-2xl border-2 border-teal-400 text-xl md:text-3xl";
+    } else {
+        tailEl.className = "text-slate-700 text-xl md:text-3xl";
+    }
+
+    // 絵文字＋英語のみ表示（和訳なし）
+    const grid = document.getElementById('choicesGrid');
+    grid.innerHTML = card.choices.map((c, cIdx) => {
+        const isSelected = selectedChoices[idx] && selectedChoices[idx].en === c.en;
+        return `
+            <div onclick="pickChoice(${cIdx})" class="choice-card ${isSelected ? 'selected' : ''}">
+                <div class="text-3xl md:text-4xl mb-1">${c.emoji}</div>
+                <div class="en-text text-xl md:text-2xl leading-tight">${c.en}</div>
+            </div>
+        `;
+    }).join('');
+
+    updateBuilderDisplay();
+
+    document.getElementById('prevBuilderBtn').style.visibility = idx === 0 ? 'hidden' : 'visible';
+    document.getElementById('nextBuilderText').textContent = idx === builderCards.length - 1 ? 'Step 2 パズルへ ▶' : 'Next ▶';
+}
+
+function pickChoice(cIdx) {
+    selectedChoices[currentBuilderIdx] = builderCards[currentBuilderIdx].choices[cIdx];
+    selectBuilderCard(currentBuilderIdx);
+}
+
+function updateBuilderDisplay() {
+    const card = builderCards[currentBuilderIdx];
+    const chosen = selectedChoices[currentBuilderIdx];
+    const objEl = document.getElementById('formulaObj');
+    const jpEl = document.getElementById('formulaJapanese');
+    const audioBar = document.getElementById('builderAudioBar');
+
+    if (chosen) {
+        objEl.textContent = chosen.en;
+        jpEl.textContent = `${card.jpPrefix}「${chosen.jp}」${card.jpSuffix}`;
+        audioBar.classList.remove('hidden');
+    } else {
+        objEl.textContent = "______";
+        jpEl.textContent = "下のボタンからすきなものをえらんでね！";
+        audioBar.classList.add('hidden');
+    }
+}
+
+function speakBuilderSentence() {
+    const card = builderCards[currentBuilderIdx];
+    const chosen = selectedChoices[currentBuilderIdx];
+    if (!chosen) return;
+    const sentence = `I ${card.adv ? card.adv + ' ' : ''}${card.verb} ${chosen.en}${card.tail === '.' ? '.' : ' ' + card.tail}`;
+    speak(sentence);
+}
+
+function prevBuilderCard() {
+    if (currentBuilderIdx > 0) selectBuilderCard(currentBuilderIdx - 1);
+}
+
+function nextBuilderCard() {
+    if (currentBuilderIdx < builderCards.length - 1) {
+        selectBuilderCard(currentBuilderIdx + 1);
+    } else {
+        showStep2();
+    }
+}
+
+// --- STEP 2: PUZZLE ---
+function showStep2() {
+    hideAllScreens();
+    resetRecordingUI();
+    document.getElementById('step2Screen').classList.remove('hidden');
+    document.getElementById('stepBadge').textContent = "Step 2 / 3";
+    currentPuzzleIdx = 0;
+    loadPuzzle(0);
+}
+
+function loadPuzzle(idx) {
+    const p = puzzles[idx];
+    document.getElementById('puzzleCounter').textContent = `${idx + 1} / ${puzzles.length}`;
+    document.getElementById('puzzleJapanese').textContent = `「${p.japanese}」`;
+    document.getElementById('puzzleFeedback').classList.add('hidden');
+    document.getElementById('checkPuzzleBtn').classList.remove('hidden');
+    document.getElementById('nextPuzzleBtn').classList.add('hidden');
+
+    currentPuzzleSelection = [];
+    shuffledWords = [...p.words].sort(() => Math.random() - 0.5);
+    if (shuffledWords.join(' ') === p.answer) shuffledWords.reverse();
+    renderPuzzle();
+}
+
+function getWordRole(word) {
+    if (word === 'usually') return 'adv';
+    if (word === 'for breakfast' || word === 'today') return 'time';
+    return 'svo';
+}
+
+function renderPuzzle() {
+    const ansBox = document.getElementById('puzzleAnswerBox');
+    if (currentPuzzleSelection.length === 0) {
+        ansBox.innerHTML = `<span class="text-slate-400 text-sm font-bold">下のたんごをタッチしてね</span>`;
+    } else {
+        ansBox.innerHTML = currentPuzzleSelection.map((item, idx) => {
+            const role = getWordRole(item.word);
+            return `
+                <button onclick="removePuzzleWord(${idx})" class="en-text toy-btn word-ans-${role} px-5 py-2.5 text-xl md:text-2xl">
+                    ${item.word}
+                </button>
+            `;
+        }).join('') + `<span class="en-text text-2xl text-slate-700">.</span>`;
+    }
+
+    const bankBox = document.getElementById('puzzleWordBank');
+    bankBox.innerHTML = shuffledWords.map((w, wIdx) => {
+        const used = currentPuzzleSelection.some(s => s.origIdx === wIdx);
+        const role = getWordRole(w);
+        return `
+            <button onclick="addPuzzleWord(${wIdx})" ${used ? 'disabled' : ''} class="en-text px-5 py-3 rounded-2xl text-xl md:text-2xl transition-all ${used ? 'bg-slate-100 text-slate-300 border-3 border-slate-100 cursor-not-allowed' : `word-bank-${role} cursor-pointer active:translate-y-1`}">
+                ${w}
+            </button>
+        `;
+    }).join('');
+}
+
+function addPuzzleWord(wIdx) {
+    currentPuzzleSelection.push({ word: shuffledWords[wIdx], origIdx: wIdx });
+    renderPuzzle();
+}
+
+function removePuzzleWord(selIdx) {
+    currentPuzzleSelection.splice(selIdx, 1);
+    renderPuzzle();
+}
+
+function resetCurrentPuzzle() {
+    currentPuzzleSelection = [];
+    document.getElementById('puzzleFeedback').classList.add('hidden');
+    renderPuzzle();
+}
+
+function checkPuzzle() {
+    const p = puzzles[currentPuzzleIdx];
+    const userAns = currentPuzzleSelection.map(s => s.word).join(' ');
+    const fbBox = document.getElementById('puzzleFeedback');
+    const fbText = document.getElementById('puzzleFeedbackText');
+    const fbNote = document.getElementById('puzzleGrammarNote');
+
+    fbBox.classList.remove('hidden');
+    if (userAns === p.answer) {
+        fbBox.className = "rounded-2xl p-4 bg-emerald-100 border-3 border-emerald-400 text-emerald-900 space-y-1";
+        fbText.innerHTML = `🎉 せいかい！ <span class="en-text text-2xl">${p.answer}.</span>`;
+        fbNote.textContent = p.note;
+        speak(p.answer + ".");
+        document.getElementById('checkPuzzleBtn').classList.add('hidden');
+        const nextBtn = document.getElementById('nextPuzzleBtn');
+        nextBtn.classList.remove('hidden');
+        nextBtn.textContent = currentPuzzleIdx === puzzles.length - 1 ? 'Step 3 ボス戦へ ▶' : 'Next ▶';
+    } else {
+        fbBox.className = "rounded-2xl p-4 bg-rose-100 border-3 border-rose-300 text-rose-800 space-y-1";
+        fbText.textContent = "おしい！ もういちどじゅんばんをみてみよう！";
+        fbNote.textContent = p.note;
+    }
+}
+
+function nextPuzzle() {
+    if (currentPuzzleIdx < puzzles.length - 1) {
+        currentPuzzleIdx++;
+        loadPuzzle(currentPuzzleIdx);
+    } else {
+        showStep3();
+    }
+}
+
+// --- STEP 3: BOSS CHALLENGE (復習パズル → butで合体) ---
+function showStep3() {
+    hideAllScreens();
+    resetRecordingUI();
+    document.getElementById('step3Screen').classList.remove('hidden');
+    document.getElementById('stepBadge').textContent = "Step 3 / 3";
+    currentBossIdx = 0;
+    loadBoss(0);
+}
+
+function loadBoss(idx) {
+    resetRecordingUI();
+    const b = bossChallenges[idx];
+    document.getElementById('bossCounter').textContent = `${idx + 1} / ${bossChallenges.length}`;
+
+    document.getElementById('bossReviewPhase').classList.remove('hidden');
+    document.getElementById('bossCombinePhase').classList.add('hidden');
+    document.getElementById('bossPuzzleError').classList.add('hidden');
+
+    document.getElementById('bossReviewEmoji').textContent = b.reviewEmoji;
+    document.getElementById('bossReviewJp').textContent = `「${b.reviewJp}」`;
+
+    bossPuzzleSelection = [];
+    bossShuffledWords = [...b.reviewWords].sort(() => Math.random() - 0.5);
+    if (bossShuffledWords.join(' ') === b.reviewAnswer) bossShuffledWords.reverse();
+    renderBossPuzzle();
+}
+
+function renderBossPuzzle() {
+    const ansBox = document.getElementById('bossPuzzleAnswerBox');
+    if (bossPuzzleSelection.length === 0) {
+        ansBox.innerHTML = `<span class="text-slate-400 text-sm font-bold">下のたんごをタッチして、現在進行形の文をつくろう！</span>`;
+    } else {
+        ansBox.innerHTML = bossPuzzleSelection.map((item, idx) => {
+            const role = getWordRole(item.word);
+            return `
+                <button onclick="removeBossPuzzleWord(${idx})" class="en-text toy-btn word-ans-${role} px-5 py-2.5 text-xl md:text-2xl">
+                    ${item.word}
+                </button>
+            `;
+        }).join('') + `<span class="en-text text-2xl text-slate-700">.</span>`;
+    }
+
+    const bankBox = document.getElementById('bossPuzzleWordBank');
+    bankBox.innerHTML = bossShuffledWords.map((w, wIdx) => {
+        const used = bossPuzzleSelection.some(s => s.origIdx === wIdx);
+        const role = getWordRole(w);
+        return `
+            <button onclick="addBossPuzzleWord(${wIdx})" ${used ? 'disabled' : ''} class="en-text px-5 py-3 rounded-2xl text-xl md:text-2xl transition-all ${used ? 'bg-slate-100 text-slate-300 border-3 border-slate-100 cursor-not-allowed' : `word-bank-${role} cursor-pointer active:translate-y-1`}">
+                ${w}
+            </button>
+        `;
+    }).join('');
+}
+
+function addBossPuzzleWord(wIdx) {
+    bossPuzzleSelection.push({ word: bossShuffledWords[wIdx], origIdx: wIdx });
+    document.getElementById('bossPuzzleError').classList.add('hidden');
+    renderBossPuzzle();
+}
+
+function removeBossPuzzleWord(selIdx) {
+    bossPuzzleSelection.splice(selIdx, 1);
+    renderBossPuzzle();
+}
+
+function resetBossPuzzle() {
+    bossPuzzleSelection = [];
+    document.getElementById('bossPuzzleError').classList.add('hidden');
+    renderBossPuzzle();
+}
+
+function checkBossPuzzle() {
+    const b = bossChallenges[currentBossIdx];
+    const userAns = bossPuzzleSelection.map(s => s.word).join(' ');
+    if (userAns === b.reviewAnswer) {
+        speak(b.reviewAnswer + ".");
+        document.getElementById('bossReviewPhase').classList.add('hidden');
+        document.getElementById('bossCombinePhase').classList.remove('hidden');
+
+        document.getElementById('bossLeftEmoji').textContent = b.leftEmoji;
+        document.getElementById('bossLeftJp').textContent = b.leftJp;
+        document.getElementById('bossLeftEnBox').textContent = b.leftEn;
+
+        document.getElementById('bossRightEmoji').textContent = b.rightEmoji;
+        document.getElementById('bossRightJp').textContent = b.rightJp;
+        document.getElementById('bossRightEnBox').textContent = b.rightEn;
+
+        document.getElementById('combineBtnContainer').classList.remove('hidden');
+        document.getElementById('bossCombinedResult').classList.add('hidden');
+    } else {
+        document.getElementById('bossPuzzleError').classList.remove('hidden');
+    }
+}
+
+function combineWithBut() {
+    const b = bossChallenges[currentBossIdx];
+    document.getElementById('combineBtnContainer').classList.add('hidden');
+    document.getElementById('bossCombinedResult').classList.remove('hidden');
+
+    document.getElementById('bossFullEn').innerHTML = b.combinedHtml;
+    document.getElementById('bossFullJp').textContent = b.fullJp;
+    document.getElementById('bossNote').textContent = b.note;
+    document.getElementById('nextBossBtnText').textContent = currentBossIdx === bossChallenges.length - 1 ? 'Finish 🏆' : 'Next ▶';
+
+    speak(b.fullEn);
+}
+
+function speakBossSentence() {
+    speak(bossChallenges[currentBossIdx].fullEn);
+}
+
+function nextBossChallenge() {
+    if (currentBossIdx < bossChallenges.length - 1) {
+        currentBossIdx++;
+        loadBoss(currentBossIdx);
+    } else {
+        showFinishScreen();
+    }
+}
+
+// --- FINISH ---
+function showFinishScreen() {
+    hideAllScreens();
+    resetRecordingUI();
+    document.getElementById('stepBadge').classList.add('hidden');
+    document.getElementById('finishScreen').classList.remove('hidden');
+    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+
+    const list = document.getElementById('createdSummaryList');
+    list.innerHTML = builderCards.map((card, i) => {
+        const chosen = selectedChoices[i] || card.choices[0];
+        const sentence = `I ${card.adv ? card.adv + ' ' : ''}${card.verb} ${chosen.en}${card.tail === '.' ? '.' : ' ' + card.tail}`;
+        return `<li class="bg-white rounded-2xl px-4 py-2 border-2 border-amber-200">
+            <span class="en-text text-purple-800">${chosen.emoji} ${sentence}</span>
+            <span class="block text-xs text-slate-500 font-bold">${card.jpPrefix}${chosen.jp}${card.jpSuffix}</span>
+        </li>`;
+    }).join('');
+}
+
+function restartAll() {
+    currentBuilderIdx = 0;
+    selectedChoices = new Array(builderCards.length).fill(null);
+    startActivity();
+}
+</script>
+</body>
+</html>
