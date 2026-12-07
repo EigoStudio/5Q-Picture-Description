@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>English Grammar Lab - States & Actions</title>
+<script src="auth.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+
+  <style>
+    :root {
+      --primary-orange: #e67e22;
+      --dark-orange: #d35400;
+      --bg-cream: #fff3dd;
+      --bg-body: #fffaf0;
+      --text-main: #2c3e50;
+      --accent-blue: #3498db;
+      --accent-purple: #805ad5;
+      --accent-pink: #ff78ae;
+      --accent-red: #e74c3c;
+      --accent-green: #2ecc71;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      margin: 0;
+      padding: 16px 10px 60px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: 'Comic Neue', 'Zen Maru Gothic', sans-serif;
+      min-height: 100vh;
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 1100px;
+      background-color: var(--bg-cream);
+      border-radius: 28px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.1);
+      padding: 28px 32px;
+      border: 5px dashed var(--primary-orange);
+      position: relative;
+    }
+
+    @media (max-width: 640px) {
+      .main-container {
+        padding: 18px 14px;
+        border-width: 4px;
+      }
+    }
+
+    .push-btn {
+      transition: transform 0.1s, box-shadow 0.1s, background-color 0.15s;
+    }
+    .push-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: none !important;
+    }
+
+    /* Center Pop-out Feedback Toast for Matching */
+    @keyframes popBounce {
+      0% {
+        transform: translate(-50%, -50%) scale(0.4);
+        opacity: 0;
+      }
+      55% {
+        transform: translate(-50%, -50%) scale(1.12);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes popShake {
+      0% {
+        transform: translate(-50%, -50%) scale(0.6);
+        opacity: 0;
+      }
+      25% {
+        transform: translate(-54%, -50%) scale(1.05);
+        opacity: 1;
+      }
+      50% {
+        transform: translate(-46%, -50%) scale(1.05);
+      }
+      75% {
+        transform: translate(-52%, -50%) scale(1);
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .feedback-toast {
+      position: fixed;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+      padding: 18px 38px;
+      border-radius: 9999px;
+      font-size: 2rem;
+      font-weight: 700;
+      pointer-events: none;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      display: none;
+      white-space: nowrap;
+    }
+
+    .feedback-toast.correct {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #ecfdf5;
+      color: #15803d;
+      border: 4px solid #2ecc71;
+      animation: popBounce 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .feedback-toast.wrong {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #fef2f2;
+      color: #b91c1c;
+      border: 4px solid #e74c3c;
+      animation: popShake 0.36s ease-out forwards;
+    }
+
+    /* Grammar highlight spans in Part 2 */
+    .hl-be {
+      background-color: #f3e8ff;
+      color: #6b21a8;
+      padding: 1px 5px;
+      border-radius: 6px;
+      border-bottom: 2px solid #9333ea;
+    }
+    .hl-pres {
+      background-color: #fef3c7;
+      color: #92400e;
+      padding: 1px 5px;
+      border-radius: 6px;
+      border-bottom: 2px solid #f59e0b;
+    }
+    .hl-prog {
+      background-color: #d1fae5;
+      color: #065f46;
+      padding: 1px 5px;
+      border-radius: 6px;
+      border-bottom: 2px solid #10b981;
+    }
+
+    /* Pure Black & White Print Styles */
+    #print-area {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 12mm;
+      }
+
+      * {
+        background: #ffffff !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-family: 'Comic Neue', 'Zen Maru Gothic', sans-serif !important;
+        font-size: 10pt !important;
+        line-height: 1.38 !important;
+      }
+
+      body > *:not(#print-area) {
+        display: none !important;
+      }
+
+      #print-area {
+        display: block !important;
+        width: 100% !important;
+      }
+
+      .p-header {
+        border-bottom: 2px solid #000000 !important;
+        padding-bottom: 4px !important;
+        margin-bottom: 8px !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: flex-end !important;
+      }
+
+      .p-section {
+        margin-bottom: 10px !important;
+        page-break-inside: avoid;
+      }
+
+      .p-wordbank {
+        border: 1.5px solid #000000 !important;
+        padding: 5px 10px !important;
+        margin-bottom: 8px !important;
+        font-size: 10pt !important;
+      }
+
+      .p-blank {
+        display: inline-block !important;
+        min-width: 72px !important;
+        border-bottom: 1.2px solid #000000 !important;
+        text-align: center !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Center Pop-out Feedback Toast for Matching -->
+  <div id="matching-toast" class="feedback-toast" role="status" aria-live="polite"></div>
+
+  <!-- Main Classroom Card -->
+  <div class="main-container">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b-4 border-[#e67e22] pb-4 mb-5">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[#d35400] m-0 leading-tight">
+          English Grammar Lab
+        </h1>
+        <p class="text-sm sm:text-base font-bold text-slate-600 mt-1">
+          Be-verbs + Adjectives &amp; Present vs. Present Progressive
+        </p>
+      </div>
+
+      <!-- Print Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          onclick="printWorksheet('part1')"
+          class="push-btn bg-[#2ecc71] hover:bg-[#27ae60] text-white font-bold py-2 px-4 rounded-full text-sm sm:text-base shadow-[0_3px_0_#27ae60] flex items-center gap-1.5"
+        >
+          <span>🖨️ Print Part 1</span>
+        </button>
+        <button
+          onclick="printWorksheet('part2')"
+          class="push-btn bg-[#2ecc71] hover:bg-[#27ae60] text-white font-bold py-2 px-4 rounded-full text-sm sm:text-base shadow-[0_3px_0_#27ae60] flex items-center gap-1.5"
+        >
+          <span>🖨️ Print Part 2</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap justify-center gap-3 mb-6" role="tablist">
+      <button
+        id="tab-part1"
+        onclick="switchTab('part1')"
+        role="tab"
+        aria-selected="true"
+        class="py-2.5 px-5 sm:px-7 rounded-full text-base sm:text-lg font-bold border-[3px] transition-all flex items-center gap-2 bg-[#e67e22] text-white border-[#d35400] shadow-md -translate-y-0.5"
+      >
+        <i class="fa-solid fa-face-smile"></i>
+        <span>🧩 Part 1: How Are You? (be-verb + adjective)</span>
+      </button>
+
+      <button
+        id="tab-part2"
+        onclick="switchTab('part2')"
+        role="tab"
+        aria-selected="false"
+        class="py-2.5 px-5 sm:px-7 rounded-full text-base sm:text-lg font-bold border-[3px] transition-all flex items-center gap-2 bg-white text-slate-600 border-[#f5deb3] hover:border-[#e67e22]"
+      >
+        <i class="fa-solid fa-book-open"></i>
+        <span>📖 Part 2: Story Reading (Present vs. Progressive)</span>
+      </button>
+    </nav>
+
+    <!-- ======================================================= -->
+    <!-- PART 1: STATES & BE-VERBS (3 STAGES)                    -->
+    <!-- ======================================================= -->
+    <main id="section-part1" class="space-y-5">
+      <!-- Stage Stepper -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3 bg-white/90 p-2 rounded-2xl border-2 border-[#f5deb3]">
+        <button
+          id="stepper-1"
+          onclick="goToStage(1)"
+          class="py-2 px-2 sm:px-3 rounded-xl font-bold text-xs sm:text-base flex items-center justify-center gap-1.5 border-2 border-[#e67e22] bg-[#fff3dd] text-[#d35400]"
+        >
+          <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#e67e22] text-white text-xs sm:text-sm flex items-center justify-center shrink-0">1</span>
+          <span>Adjectives</span>
+        </button>
+
+        <button
+          id="stepper-2"
+          onclick="goToStage(2)"
+          class="py-2 px-2 sm:px-3 rounded-xl font-bold text-xs sm:text-base flex items-center justify-center gap-1.5 border-2 border-slate-200 bg-white text-slate-500"
+        >
+          <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-slate-300 text-white text-xs sm:text-sm flex items-center justify-center shrink-0">2</span>
+          <span>Subject + be</span>
+        </button>
+
+        <button
+          id="stepper-3"
+          onclick="goToStage(3)"
+          class="py-2 px-2 sm:px-3 rounded-xl font-bold text-xs sm:text-base flex items-center justify-center gap-1.5 border-2 border-slate-200 bg-white text-slate-500"
+        >
+          <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-slate-300 text-white text-xs sm:text-sm flex items-center justify-center shrink-0">3</span>
+          <span>Sentences</span>
+        </button>
+      </div>
+
+      <!-- STAGE 1: ADJECTIVE MATCHING (ENGLISH WORD <-> EMOJI) -->
+      <section id="p1-stage-1" class="bg-white/95 rounded-3xl border-2 border-[#f5deb3] p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#f5deb3] pb-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#e67e22]">Stage 1 / 3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-[#2c3e50]">
+              Match the Icon with the Word!
+            </h2>
+          </div>
+          <span id="s1-progress" class="text-sm font-bold bg-[#fff3dd] text-[#d35400] border-2 border-[#e67e22] px-3.5 py-1 rounded-full">
+            0 / 10 Matched
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 sm:gap-6">
+          <div id="s1-icon-col" class="space-y-2.5"></div>
+          <div id="s1-en-col" class="space-y-2.5"></div>
+        </div>
+
+        <div id="s1-next-wrap" class="hidden pt-3 text-center">
+          <button
+            onclick="goToStage(2)"
+            class="push-btn py-3.5 px-8 rounded-full bg-[#2ecc71] hover:bg-[#27ae60] text-white font-bold text-base sm:text-lg shadow-[0_4px_0_#27ae60] inline-flex items-center gap-2"
+          >
+            <span>Next: Stage 2 (Subject + be)</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- STAGE 2: TOP SUBJECTS -> BOTTOM BE-VERBS MATCHING -->
+      <section id="p1-stage-2" class="hidden bg-white/95 rounded-3xl border-2 border-[#f5deb3] p-5 sm:p-7 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#f5deb3] pb-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#e67e22]">Stage 2 / 3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-[#2c3e50]">
+              Match Subject &amp; be-Verb!
+            </h2>
+          </div>
+          <span id="s2-progress" class="text-sm font-bold bg-[#fff3dd] text-[#d35400] border-2 border-[#e67e22] px-3.5 py-1 rounded-full">
+            0 / 10 Matched
+          </span>
+        </div>
+
+        <!-- TOP GROUP: SUBJECTS -->
+        <div class="bg-[#fffaf0] p-4 sm:p-5 rounded-2xl border-2 border-[#f5deb3] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#d35400]">
+              1. Pick a Subject (Top)
+            </span>
+            <span id="s2-selected-label" class="text-xs sm:text-sm font-bold text-[#3498db]"></span>
+          </div>
+          <div id="s2-subjects-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3"></div>
+        </div>
+
+        <div class="flex justify-center -my-2">
+          <div class="w-9 h-9 rounded-full bg-[#fff3dd] border-2 border-[#e67e22] text-[#d35400] flex items-center justify-center">
+            <i class="fa-solid fa-arrow-down"></i>
+          </div>
+        </div>
+
+        <!-- BOTTOM GROUP: BE-VERBS -->
+        <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl border-2 border-slate-200 space-y-3">
+          <span class="block text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-600 text-center">
+            2. Match with am / is / are (Bottom)
+          </span>
+          <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-xl mx-auto">
+            <button
+              onclick="selectStage2Be('am')"
+              data-be="am"
+              class="s2-be-btn push-btn py-4 px-3 rounded-2xl border-[3px] border-[#3498db] bg-white hover:bg-blue-50 font-bold text-2xl sm:text-3xl text-[#2c3e50] shadow-[0_4px_0_#2980b9]"
+            >
+              am
+            </button>
+            <button
+              onclick="selectStage2Be('is')"
+              data-be="is"
+              class="s2-be-btn push-btn py-4 px-3 rounded-2xl border-[3px] border-[#e67e22] bg-white hover:bg-orange-50 font-bold text-2xl sm:text-3xl text-[#2c3e50] shadow-[0_4px_0_#d35400]"
+            >
+              is
+            </button>
+            <button
+              onclick="selectStage2Be('are')"
+              data-be="are"
+              class="s2-be-btn push-btn py-4 px-3 rounded-2xl border-[3px] border-[#805ad5] bg-white hover:bg-purple-50 font-bold text-2xl sm:text-3xl text-[#2c3e50] shadow-[0_4px_0_#6b46c1]"
+            >
+              are
+            </button>
+          </div>
+        </div>
+
+        <div id="s2-next-wrap" class="hidden pt-2 text-center">
+          <button
+            onclick="goToStage(3)"
+            class="push-btn py-3.5 px-8 rounded-full bg-[#2ecc71] hover:bg-[#27ae60] text-white font-bold text-base sm:text-lg shadow-[0_4px_0_#27ae60] inline-flex items-center gap-2"
+          >
+            <span>Next: Stage 3 (Sentences)</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- STAGE 3: BUILD THE SENTENCE -->
+      <section id="p1-stage-3" class="hidden bg-white/95 rounded-3xl border-2 border-[#f5deb3] p-5 sm:p-8 space-y-6">
+        <div class="flex items-center justify-between gap-4 border-b-2 border-[#f5deb3] pb-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#e67e22]">Stage 3 / 3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-[#2c3e50]">
+              Build the Sentence!
+            </h2>
+          </div>
+          <div class="text-right">
+            <span class="text-sm sm:text-base font-bold text-[#d35400]">
+              Question <span id="s3-current-num">1</span> / <span id="s3-total-num">10</span>
+            </span>
+            <div class="w-28 sm:w-40 bg-slate-200 h-2.5 rounded-full overflow-hidden mt-1">
+              <div id="s3-progress-bar" class="bg-[#e67e22] h-full rounded-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sentence Card -->
+        <div class="bg-[#fffaf0] border-2 border-[#f5deb3] rounded-3xl p-6 sm:p-8 text-center space-y-5">
+          <!-- Adjective Emoji Hint Only -->
+          <div class="inline-flex items-center justify-center bg-white border-2 border-[#f5deb3] rounded-2xl px-6 py-3">
+            <span id="s3-emoji-hint" class="text-5xl sm:text-6xl leading-none select-none">😊</span>
+          </div>
+
+          <!-- Sentence Slots -->
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-2xl sm:text-3xl font-bold text-[#2c3e50]">
+            <span id="s3-subject" class="text-[#d35400]">I</span>
+
+            <span
+              id="s3-slot-be"
+              class="min-w-[74px] sm:min-w-[88px] px-3 py-1 rounded-xl border-2 border-dashed border-[#3498db] bg-blue-50/70 text-[#3498db]"
+            >
+              ?
+            </span>
+
+            <span
+              id="s3-slot-adj"
+              class="min-w-[116px] sm:min-w-[140px] px-3 py-1 rounded-xl border-2 border-dashed border-[#e67e22] bg-orange-50/70 text-[#e67e22]"
+            >
+              ?
+            </span>
+
+            <span id="s3-tail">.</span>
+          </div>
+        </div>
+
+        <!-- Word Tiles -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+              1. Choose am / is / are
+            </p>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button
+                onclick="selectS3Be('am')"
+                data-be="am"
+                class="s3-be-btn push-btn py-3 px-2 rounded-xl bg-white border-2 border-slate-300 hover:border-[#3498db] font-bold text-xl text-[#2c3e50] shadow-[0_3px_0_#cbd5e1]"
+              >
+                am
+              </button>
+              <button
+                onclick="selectS3Be('is')"
+                data-be="is"
+                class="s3-be-btn push-btn py-3 px-2 rounded-xl bg-white border-2 border-slate-300 hover:border-[#3498db] font-bold text-xl text-[#2c3e50] shadow-[0_3px_0_#cbd5e1]"
+              >
+                is
+              </button>
+              <button
+                onclick="selectS3Be('are')"
+                data-be="are"
+                class="s3-be-btn push-btn py-3 px-2 rounded-xl bg-white border-2 border-slate-300 hover:border-[#3498db] font-bold text-xl text-[#2c3e50] shadow-[0_3px_0_#cbd5e1]"
+              >
+                are
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+              2. Choose the Adjective
+            </p>
+            <div id="s3-adj-choices" class="grid grid-cols-3 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Check Action -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <button
+            id="s3-check-btn"
+            onclick="checkStage3Answer()"
+            disabled
+            class="min-w-[200px] py-3.5 px-8 rounded-full font-bold text-lg bg-slate-200 text-slate-400 cursor-not-allowed transition-all"
+          >
+            Check Answer
+          </button>
+        </div>
+
+        <!-- Result Bar (Listen button appears ONLY after Check Answer) -->
+        <div id="s3-result-bar" class="hidden rounded-2xl p-4 sm:p-5 border-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div id="s3-result-status" class="font-bold text-xl flex items-center gap-2"></div>
+              <p id="s3-result-sentence" class="font-bold text-xl sm:text-2xl text-[#2c3e50] mt-1"></p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <button
+                onclick="speakStage3Sentence()"
+                class="push-btn py-2.5 px-4 rounded-xl bg-[#ff78ae] hover:bg-[#e06194] text-white font-bold text-base shadow-[0_3px_0_#d64d8a] flex items-center gap-2"
+              >
+                <i class="fa-solid fa-volume-high"></i>
+                <span>🔊 Listen</span>
+              </button>
+              <button
+                id="s3-next-btn"
+                onclick="nextStage3Question()"
+                class="push-btn py-2.5 px-5 rounded-xl bg-[#3498db] hover:bg-[#2980b9] text-white font-bold text-base shadow-[0_3px_0_#2980b9] flex items-center gap-2"
+              >
+                <span>Next</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PART 1 COMPLETION SCREEN -->
+      <section id="p1-complete-screen" class="hidden bg-white/95 rounded-3xl border-2 border-[#f5deb3] p-6 sm:p-10 space-y-7">
+        <div class="text-center space-y-3">
+          <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 text-[#e67e22] flex items-center justify-center text-4xl border-2 border-[#e67e22]">
+            <i class="fa-solid fa-trophy"></i>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-[#d35400]">
+            🎉 Good job!
+          </h2>
+          <div class="inline-block bg-[#fff3dd] border-2 border-[#e67e22] rounded-2xl px-8 py-4 mt-2">
+            <p class="text-xs font-bold text-[#d35400] uppercase tracking-wider">Total Score (Stages 1–3)</p>
+            <p class="text-4xl font-bold text-[#2c3e50] mt-1">
+              <span id="p1-final-score" class="text-[#d35400]">30</span> / <span id="p1-final-total">30</span>
+            </p>
+          </div>
+        </div>
+
+        <div id="p1-perfect-banner" class="hidden text-center bg-emerald-50 border-2 border-[#2ecc71] rounded-2xl p-5">
+          <p class="text-lg sm:text-xl font-bold text-emerald-800">
+            🌟 Perfect! Zero mistakes!
+          </p>
+        </div>
+
+        <div id="p1-missed-section" class="hidden space-y-4 border-t-2 border-[#f5deb3] pt-6">
+          <h3 class="font-bold text-lg sm:text-xl text-[#2c3e50] flex items-center gap-2">
+            <i class="fa-solid fa-clipboard-list text-[#e74c3c]"></i>
+            <span>Review Your Mistakes</span>
+          </h3>
+          <div id="p1-missed-list" class="space-y-3"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-3">
+          <button
+            onclick="printWorksheet('part1')"
+            class="push-btn py-3 px-6 rounded-full bg-[#2ecc71] hover:bg-[#27ae60] text-white font-bold text-base shadow-[0_4px_0_#27ae60] flex items-center gap-2"
+          >
+            <span>🖨️ Print Part 1</span>
+          </button>
+          <button
+            onclick="restartPart1All()"
+            class="push-btn py-3 px-6 rounded-full bg-white border-2 border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-base shadow-[0_3px_0_#cbd5e1] flex items-center gap-2"
+          >
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>Try Part 1 Again</span>
+          </button>
+          <button
+            onclick="switchTab('part2')"
+            class="push-btn py-3 px-7 rounded-full bg-[#e67e22] hover:bg-[#d35400] text-white font-bold text-base shadow-[0_4px_0_#b94a00] flex items-center gap-2"
+          >
+            <span>Go to Part 2</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================= -->
+    <!-- PART 2: STORY READING (ENGLISH ONLY)                    -->
+    <!-- ======================================================= -->
+    <main id="section-part2" class="hidden space-y-5">
+      <!-- Story Selector Pills & Progress -->
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div id="story-selector-pills" class="flex items-center gap-2 flex-wrap"></div>
+        <span id="p2-overall-progress" class="text-xs sm:text-sm font-bold text-[#d35400] bg-white px-3.5 py-1.5 rounded-full border-2 border-[#f5deb3]">
+          Stories: 0 / 4 Done
+        </span>
+      </div>
+
+      <!-- Story Card -->
+      <section id="p2-story-card" class="bg-white/95 rounded-3xl border-2 border-[#f5deb3] overflow-hidden">
+        <!-- Story Header -->
+        <div class="bg-[#fffaf0] border-b-2 border-[#f5deb3] px-5 py-4 sm:px-7 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span id="story-badge" class="text-xs font-bold text-[#e67e22] uppercase tracking-wider">
+              STORY 1 OF 4
+            </span>
+            <h2 id="story-title" class="text-xl sm:text-2xl font-bold text-[#2c3e50]">
+              Mr. Green's Morning
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Grammar Highlights Toggle -->
+            <button
+              id="btn-grammar-hl"
+              onclick="toggleGrammarHighlights()"
+              class="push-btn py-2 px-4 rounded-full bg-white border-2 border-[#805ad5] text-[#6b21a8] hover:bg-purple-50 font-bold text-xs sm:text-sm shadow-[0_2px_0_#805ad5] flex items-center gap-1.5"
+            >
+              <i class="fa-solid fa-highlighter"></i>
+              <span>Grammar Highlights: OFF</span>
+            </button>
+
+            <!-- Manual Listen Button Only -->
+            <button
+              onclick="speakStory()"
+              class="push-btn py-2.5 px-5 rounded-full bg-[#ff78ae] hover:bg-[#e06194] text-white font-bold text-sm sm:text-base shadow-[0_3px_0_#d64d8a] flex items-center gap-2"
+            >
+              <i class="fa-solid fa-volume-high"></i>
+              <span>🔊 Listen to Story</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Grammar Legend -->
+        <div id="grammar-legend" class="hidden bg-slate-50 border-b border-[#f5deb3] px-5 py-2.5 sm:px-7 flex flex-wrap items-center gap-3 text-xs sm:text-sm font-bold">
+          <span class="hl-be">be + Adjective</span>
+          <span class="hl-pres">Simple Present</span>
+          <span class="hl-prog">Present Progressive</span>
+        </div>
+
+        <!-- Story Passage -->
+        <div class="p-5 sm:p-7">
+          <p id="story-english" class="text-xl sm:text-2xl leading-relaxed sm:leading-loose text-[#2c3e50] font-bold"></p>
+        </div>
+
+        <!-- Comprehension Questions -->
+        <div class="bg-[#fffaf0]/80 border-t-2 border-[#f5deb3] p-5 sm:p-7 space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-[#d35400] text-lg sm:text-xl">
+              Questions
+            </h3>
+            <span id="story-q-status" class="text-xs sm:text-sm font-bold text-slate-600 bg-white px-3.5 py-1 rounded-full border-2 border-[#f5deb3]">
+              0 / 3 Answered
+            </span>
+          </div>
+
+          <div id="story-questions-container" class="space-y-4"></div>
+
+          <!-- Story Navigation -->
+          <div class="pt-3 flex items-center justify-between border-t-2 border-[#f5deb3]">
+            <button
+              id="btn-prev-story"
+              onclick="changeStory(-1)"
+              class="push-btn py-2.5 px-4 rounded-xl bg-white border-2 border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm sm:text-base shadow-[0_3px_0_#cbd5e1] flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Previous</span>
+            </button>
+
+            <button
+              id="btn-next-story"
+              onclick="handleNextOrFinishStory()"
+              class="push-btn py-2.5 px-6 rounded-xl bg-[#e67e22] hover:bg-[#d35400] text-white font-bold text-sm sm:text-base shadow-[0_3px_0_#b94a00] flex items-center gap-2"
+            >
+              <span id="btn-next-story-label">Next Story</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PART 2 COMPLETION SCREEN -->
+      <section id="p2-complete-screen" class="hidden bg-white/95 rounded-3xl border-2 border-[#f5deb3] p-6 sm:p-10 space-y-7">
+        <div class="text-center space-y-3">
+          <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 text-[#e67e22] flex items-center justify-center text-4xl border-2 border-[#e67e22]">
+            <i class="fa-solid fa-award"></i>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-[#d35400]">
+            🎉 Good job!
+          </h2>
+          <div class="inline-block bg-[#fff3dd] border-2 border-[#e67e22] rounded-2xl px-8 py-4 mt-2">
+            <p class="text-xs font-bold text-[#d35400] uppercase tracking-wider">Total Score</p>
+            <p class="text-4xl font-bold text-[#2c3e50] mt-1">
+              <span id="p2-final-score" class="text-[#d35400]">12</span> / <span id="p2-final-total">12</span>
+            </p>
+          </div>
+        </div>
+
+        <div id="p2-perfect-banner" class="hidden text-center bg-emerald-50 border-2 border-[#2ecc71] rounded-2xl p-5">
+          <p class="text-lg sm:text-xl font-bold text-emerald-800">
+            🌟 Perfect! Zero mistakes!
+          </p>
+        </div>
+
+        <div id="p2-missed-section" class="hidden space-y-4 border-t-2 border-[#f5deb3] pt-6">
+          <h3 class="font-bold text-lg sm:text-xl text-[#2c3e50] flex items-center gap-2">
+            <i class="fa-solid fa-clipboard-list text-[#e74c3c]"></i>
+            <span>Review Your Mistakes</span>
+          </h3>
+          <div id="p2-missed-list" class="space-y-3"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-3">
+          <button
+            onclick="printWorksheet('part2')"
+            class="push-btn py-3 px-6 rounded-full bg-[#2ecc71] hover:bg-[#27ae60] text-white font-bold text-base shadow-[0_4px_0_#27ae60] flex items-center gap-2"
+          >
+            <span>🖨️ Print Part 2</span>
+          </button>
+          <button
+            onclick="restartPart2All()"
+            class="push-btn py-3 px-6 rounded-full bg-white border-2 border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-base shadow-[0_3px_0_#cbd5e1] flex items-center gap-2"
+          >
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>Try Part 2 Again</span>
+          </button>
+          <button
+            onclick="switchTab('part1')"
+            class="push-btn py-3 px-7 rounded-full bg-[#e67e22] hover:bg-[#d35400] text-white font-bold text-base shadow-[0_4px_0_#b94a00] flex items-center gap-2"
+          >
+            <span>Back to Part 1</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PURE BLACK & WHITE WORKSHEET AREA (FOR PRINTING)          -->
+  <!-- ========================================================= -->
+  <div id="print-area">
+    <div class="p-header">
+      <div>
+        <h1 id="p-title" style="font-size: 16pt; font-weight: 800; margin: 0;">
+          Part 1: Worksheet
+        </h1>
+        <p style="font-size: 10pt; margin: 4px 0 0 0;">
+          Name: _______________________ &nbsp;&nbsp;&nbsp; Date: ______________
+        </p>
+      </div>
+      <div style="font-size: 10.5pt; font-weight: bold;">
+        Score: ______ / ______
+      </div>
+    </div>
+    <div id="p-body"></div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT LOGIC                                          -->
+  <!-- ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. CURRICULUM DATA
+    // ---------------------------------------------------------
+    const ADJECTIVES = [
+      { word: 'happy', emoji: '😊', jp: 'うれしい' },
+      { word: 'sad', emoji: '😢', jp: '悲しい' },
+      { word: 'angry', emoji: '😠', jp: '怒っている' },
+      { word: 'tired', emoji: '😩', jp: '疲れている' },
+      { word: 'busy', emoji: '😵‍💫', jp: '忙しい' },
+      { word: 'scared', emoji: '😱', jp: 'こわがっている' },
+      { word: 'nervous', emoji: '😬', jp: '緊張している' },
+      { word: 'sick', emoji: '🤒', jp: '病気の' },
+      { word: 'hungry', emoji: '😋', jp: 'お腹がすいた' },
+      { word: 'sleepy', emoji: '😴', jp: '眠い' },
+    ];
+
+    const STAGE2_SUBJECTS = [
+      { id: 's1', label: 'I', be: 'am', explanation: '主語が I（私）のときは必ず am を使います。' },
+      { id: 's2', label: 'You', be: 'are', explanation: '主語が You（あなた）のときは are を使います。' },
+      { id: 's3', label: 'He', be: 'is', explanation: '主語が He（彼＝1人）のときは is を使います。' },
+      { id: 's4', label: 'She', be: 'is', explanation: '主語が She（彼女＝1人）のときは is を使います。' },
+      { id: 's5', label: 'Ken', be: 'is', explanation: '主語が Ken（1人）のときは is を使います。' },
+      { id: 's6', label: 'My dog', be: 'is', explanation: '主語が My dog（1匹のペット）のときは is を使います。' },
+      { id: 's7', label: 'We', be: 'are', explanation: '主語が We（私たち＝複数）のときは are を使います。' },
+      { id: 's8', label: 'They', be: 'are', explanation: '主語が They（彼ら＝複数）のときは are を使います。' },
+      { id: 's9', label: 'Tom and Ken', be: 'are', explanation: '主語が Tom and Ken（2人＝複数）のときは are を使います。' },
+      { id: 's10', label: 'The cats', be: 'are', explanation: '主語が The cats（複数形）のときは are を使います。' },
+    ];
+
+    const STAGE3_QUESTIONS = [
+      {
+        subject: 'I',
+        be: 'am',
+        adj: 'happy',
+        emoji: '😊',
+        tail: '.',
+        explanation: '主語が I なので be動詞は am、😊 は happy です。',
+      },
+      {
+        subject: 'Ken',
+        be: 'is',
+        adj: 'busy',
+        emoji: '😵‍💫',
+        tail: '.',
+        explanation: '主語が Ken（1人）なので is、😵‍💫 は busy です。',
+      },
+      {
+        subject: 'Spot',
+        be: 'is',
+        adj: 'hungry',
+        emoji: '😋',
+        tail: '.',
+        explanation: '主語が Spot（1匹の犬）なので is、😋 は hungry です。',
+      },
+      {
+        subject: 'They',
+        be: 'are',
+        adj: 'tired',
+        emoji: '😩',
+        tail: '.',
+        explanation: '主語が They（複数）なので are、😩 は tired です。',
+      },
+      {
+        subject: 'She',
+        be: 'is',
+        adj: 'nervous',
+        emoji: '😬',
+        tail: '.',
+        explanation: '主語が She（1人）なので is、😬 は nervous です。',
+      },
+      {
+        subject: 'My cat',
+        be: 'is',
+        adj: 'sleepy',
+        emoji: '😴',
+        tail: '.',
+        explanation: '主語が My cat（1匹）なので is、😴 は sleepy です。',
+      },
+      {
+        subject: 'We',
+        be: 'are',
+        adj: 'angry',
+        emoji: '😠',
+        tail: '.',
+        explanation: '主語が We（複数）なので are、😠 は angry です。',
+      },
+      {
+        subject: 'You',
+        be: 'are',
+        adj: 'sad',
+        emoji: '😢',
+        tail: '.',
+        explanation: '主語が You のときは are、😢 は sad です。',
+      },
+      {
+        subject: 'He',
+        be: 'is',
+        adj: 'sick',
+        emoji: '🤒',
+        tail: '.',
+        explanation: '主語が He（1人）なので is、🤒 は sick です。',
+      },
+      {
+        subject: 'The dogs',
+        be: 'are',
+        adj: 'scared',
+        emoji: '😱',
+        tail: '.',
+        explanation: '主語が The dogs（複数形）なので are、😱 は scared です。',
+      },
+    ];
+
+    const STORIES = [
+      {
+        id: 1,
+        title: "Mr. Green's Morning",
+        shortLabel: 'Story 1: Mr. Green',
+        text: "Mr. Green is very busy today. He usually eats toast and eggs for breakfast, but he is eating cereal today. He usually drinks coffee, but he is drinking orange juice now.",
+        highlightedHtml:
+          'Mr. Green <span class="hl-be">is very busy</span> today. He usually <span class="hl-pres">eats</span> toast and eggs for breakfast, but he <span class="hl-prog">is eating</span> cereal today. He usually <span class="hl-pres">drinks</span> coffee, but he <span class="hl-prog">is drinking</span> orange juice now.',
+        questions: [
+          {
+            q: 'Is Mr. Green busy today?',
+            choices: ['Yes, he does.', 'Yes, he is.', "No, he isn't.", 'Yes, she is.'],
+            answer: 1,
+            explanation: 'be動詞の "Is Mr. Green 〜?" で聞かれているので、"Yes, he is." と be動詞で答えます。',
+          },
+          {
+            q: 'What does he usually eat for breakfast?',
+            choices: ['Cereal', 'Orange juice', 'Toast and eggs', 'Apples'],
+            answer: 2,
+            explanation: '本文に "He usually eats toast and eggs for breakfast"（ふだん朝食にトーストと卵を食べます）とあります。',
+          },
+          {
+            q: 'What is he drinking now?',
+            choices: ['Milk', 'Coffee', 'Water', 'Orange juice'],
+            answer: 3,
+            explanation: '"but he is drinking orange juice now."（しかし今はオレンジジュースを飲んでいます）が正解です。',
+          },
+        ],
+      },
+      {
+        id: 2,
+        title: 'Spot the Dog',
+        shortLabel: 'Story 2: Spot',
+        text: "Spot is a happy dog. He usually runs in the park, but he is sleeping under the tree now. He is very tired.",
+        highlightedHtml:
+          'Spot <span class="hl-be">is a happy dog</span>. He usually <span class="hl-pres">runs</span> in the park, but he <span class="hl-prog">is sleeping</span> under the tree now. He <span class="hl-be">is very tired</span>.',
+        questions: [
+          {
+            q: 'What does Spot usually do?',
+            choices: ['He sleeps under the tree.', 'He runs in the park.', 'He eats lunch.', 'He swims in the pool.'],
+            answer: 1,
+            explanation: '"He usually runs in the park"（彼はふだん公園で走ります）が正解です。',
+          },
+          {
+            q: 'What is Spot doing now?',
+            choices: ['He is running.', 'He is barking.', 'He is sleeping.', 'He is eating.'],
+            answer: 2,
+            explanation: '"but he is sleeping under the tree now."（しかし今は木の下で眠っています）が正解です。',
+          },
+          {
+            q: 'Is Spot tired now?',
+            choices: ['Yes, he does.', "No, he isn't.", 'Yes, it do.', 'Yes, he is.'],
+            answer: 3,
+            explanation: '"He is very tired." とあるので、be動詞で "Yes, he is." と答えます。',
+          },
+        ],
+      },
+      {
+        id: 3,
+        title: 'Ms. Tanaka at School',
+        shortLabel: 'Story 3: Ms. Tanaka',
+        text: "Ms. Tanaka is a music teacher. She usually plays the piano in the music room, but she is singing with the students today. Everyone is happy.",
+        highlightedHtml:
+          'Ms. Tanaka is a music teacher. She usually <span class="hl-pres">plays</span> the piano in the music room, but she <span class="hl-prog">is singing</span> with the students today. Everyone <span class="hl-be">is happy</span>.',
+        questions: [
+          {
+            q: 'Where does Ms. Tanaka usually play the piano?',
+            choices: ['In the library', 'In the music room', 'In the park', 'At home'],
+            answer: 1,
+            explanation: '"She usually plays the piano in the music room"（彼女はふだん音楽室でピアノを弾きます）が正解です。',
+          },
+          {
+            q: 'What is she doing today?',
+            choices: ['She is playing the piano.', 'She is reading a book.', 'She is singing with the students.', 'She is running.'],
+            answer: 2,
+            explanation: '"but she is singing with the students today."（しかし今日は生徒たちと歌っています）が正解です。',
+          },
+          {
+            q: 'Are the students sad?',
+            choices: ["No, they aren't.", 'Yes, they are.', "No, they don't.", 'Yes, she is.'],
+            answer: 0,
+            explanation: '"Everyone is happy."（みんなうれしい＝悲しくない）なので、be動詞で "No, they aren\'t." と答えます。',
+          },
+        ],
+      },
+      {
+        id: 4,
+        title: 'Ken on Saturday',
+        shortLabel: 'Story 4: Ken',
+        text: "Ken usually plays soccer on Saturday morning, but he is sick in bed today. His mom is worried. Ken is drinking warm water.",
+        highlightedHtml:
+          'Ken usually <span class="hl-pres">plays</span> soccer on Saturday morning, but he <span class="hl-be">is sick</span> in bed today. His mom <span class="hl-be">is worried</span>. Ken <span class="hl-prog">is drinking</span> warm water.',
+        questions: [
+          {
+            q: 'What does Ken usually do on Saturday morning?',
+            choices: ['He sleeps in bed.', 'He plays soccer.', 'He drinks warm water.', 'He goes to school.'],
+            answer: 1,
+            explanation: '"Ken usually plays soccer on Saturday morning"（ケンはふだん土曜の朝にサッカーをします）が正解です。',
+          },
+          {
+            q: 'Is Ken sick today?',
+            choices: ['Yes, he does.', "No, he isn't.", 'Yes, he is.', "No, he doesn't."],
+            answer: 2,
+            explanation: '"he is sick in bed today." とあるので、be動詞で "Yes, he is." と答えます。',
+          },
+          {
+            q: 'What is Ken doing now?',
+            choices: ['He is playing soccer.', 'He is running.', 'He is eating toast.', 'He is drinking warm water.'],
+            answer: 3,
+            explanation: '"Ken is drinking warm water."（ケンは温かい水を飲んでいます）が正解です。',
+          },
+        ],
+      },
+    ];
+
+    // ---------------------------------------------------------
+    // 2. WEB SPEECH API (FEMALE US VOICE, RATE 0.65, MANUAL ONLY)
+    // ---------------------------------------------------------
+    let preferredVoice = null;
+
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (voices.length === 0) return;
+
+      const usVoices = voices.filter(
+        (v) => v.lang === 'en-US' || v.lang === 'en_US' || v.lang.startsWith('en')
+      );
+      preferredVoice =
+        usVoices.find((v) => v.name.includes('Ava')) ||
+        usVoices.find((v) => v.name.includes('Ana')) ||
+        usVoices.find((v) => v.name.includes('Jenny')) ||
+        usVoices.find((v) => v.name.includes('Google US English')) ||
+        usVoices.find((v) => v.name.includes('Google English')) ||
+        usVoices.find((v) => v.name.includes('Samantha')) ||
+        usVoices.find((v) => v.name.includes('Aria')) ||
+        usVoices[0] ||
+        voices[0];
+    }
+
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+      loadVoices();
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      if (!preferredVoice) loadVoices();
+      window.speechSynthesis.cancel();
+
+      const uttr = new SpeechSynthesisUtterance(text);
+      if (preferredVoice) uttr.voice = preferredVoice;
+      uttr.lang = 'en-US';
+      uttr.rate = 0.65;
+      uttr.pitch = 1.0;
+
+      window.speechSynthesis.resume();
+      window.speechSynthesis.speak(uttr);
+    }
+
+    // ---------------------------------------------------------
+    // 3. UTILITIES & TOAST FEEDBACK
+    // ---------------------------------------------------------
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    let toastTimer = null;
+    function showMatchingToast(isCorrect) {
+      const toast = document.getElementById('matching-toast');
+      if (!toast) return;
+      if (toastTimer) clearTimeout(toastTimer);
+
+      toast.className = 'feedback-toast';
+      void toast.offsetWidth;
+
+      if (isCorrect) {
+        toast.textContent = 'Correct! 🎉';
+        toast.classList.add('correct');
+      } else {
+        toast.textContent = 'Try again! 😅';
+        toast.classList.add('wrong');
+      }
+
+      toastTimer = setTimeout(() => {
+        toast.className = 'feedback-toast';
+      }, 950);
+    }
+
+    // ---------------------------------------------------------
+    // 4. TAB NAVIGATION
+    // ---------------------------------------------------------
+    function switchTab(tabName) {
+      const tab1 = document.getElementById('tab-part1');
+      const tab2 = document.getElementById('tab-part2');
+      const sec1 = document.getElementById('section-part1');
+      const sec2 = document.getElementById('section-part2');
+
+      if (tabName === 'part1') {
+        tab1.className =
+          'py-2.5 px-5 sm:px-7 rounded-full text-base sm:text-lg font-bold border-[3px] transition-all flex items-center gap-2 bg-[#e67e22] text-white border-[#d35400] shadow-md -translate-y-0.5';
+        tab1.setAttribute('aria-selected', 'true');
+
+        tab2.className =
+          'py-2.5 px-5 sm:px-7 rounded-full text-base sm:text-lg font-bold border-[3px] transition-all flex items-center gap-2 bg-white text-slate-600 border-[#f5deb3] hover:border-[#e67e22]';
+        tab2.setAttribute('aria-selected', 'false');
+
+        sec1.classList.remove('hidden');
+        sec2.classList.add('hidden');
+      } else {
+        tab2.className =
+          'py-2.5 px-5 sm:px-7 rounded-full text-base sm:text-lg font-bold border-[3px] transition-all flex items-center gap-2 bg-[#e67e22] text-white border-[#d35400] shadow-md -translate-y-0.5';
+        tab2.setAttribute('aria-selected', 'true');
+
+        tab1.className =
+          'py-2.5 px-5 sm:px-7 rounded-full text-base sm:text-lg font-bold border-[3px] transition-all flex items-center gap-2 bg-white text-slate-600 border-[#f5deb3] hover:border-[#e67e22]';
+        tab1.setAttribute('aria-selected', 'false');
+
+        sec2.classList.remove('hidden');
+        sec1.classList.add('hidden');
+        renderStoryPills();
+        renderActiveStory();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------------------------------------------------------
+    // 5. PART 1 STATE & STAGE NAVIGATION
+    // ---------------------------------------------------------
+    const p1State = {
+      s1SelectedIconWord: null,
+      s1MatchedWords: new Set(),
+      s1MissedWords: new Set(),
+      s1WordOrder: [],
+
+      s2SelectedSubjectId: null,
+      s2MatchedIds: new Set(),
+      s2MissedIds: new Set(),
+      s2SubjectOrder: [],
+
+      s3Index: 0,
+      s3SelectedBe: null,
+      s3SelectedAdj: null,
+      s3Answered: false,
+      s3CorrectCount: 0,
+      s3MissedItems: [],
+      s3CurrentAdjOptions: [],
+    };
+
+    function goToStage(stageNum) {
+      document.getElementById('p1-stage-1').classList.add('hidden');
+      document.getElementById('p1-stage-2').classList.add('hidden');
+      document.getElementById('p1-stage-3').classList.add('hidden');
+      document.getElementById('p1-complete-screen').classList.add('hidden');
+
+      if (stageNum >= 1 && stageNum <= 3) {
+        document.getElementById(`p1-stage-${stageNum}`).classList.remove('hidden');
+      }
+
+      [1, 2, 3].forEach((n) => {
+        const btn = document.getElementById(`stepper-${n}`);
+        const badge = btn.querySelector('span');
+        if (n === stageNum) {
+          btn.className =
+            'py-2 px-2 sm:px-3 rounded-xl font-bold text-xs sm:text-base flex items-center justify-center gap-1.5 border-2 border-[#e67e22] bg-[#fff3dd] text-[#d35400]';
+          badge.className =
+            'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#e67e22] text-white text-xs sm:text-sm flex items-center justify-center shrink-0';
+        } else {
+          btn.className =
+            'py-2 px-2 sm:px-3 rounded-xl font-bold text-xs sm:text-base flex items-center justify-center gap-1.5 border-2 border-slate-200 bg-white text-slate-500';
+          badge.className =
+            'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-slate-300 text-white text-xs sm:text-sm flex items-center justify-center shrink-0';
+        }
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 6. STAGE 1: ADJECTIVE MATCHING (LEFT: ICONS, RIGHT: WORDS)
+    // ---------------------------------------------------------
+    function initStage1() {
+      p1State.s1SelectedIconWord = null;
+      p1State.s1MatchedWords = new Set();
+      p1State.s1MissedWords = new Set();
+      p1State.s1WordOrder = shuffleArray(ADJECTIVES);
+      document.getElementById('s1-next-wrap').classList.add('hidden');
+      renderStage1();
+    }
+
+    function renderStage1() {
+      const iconCol = document.getElementById('s1-icon-col');
+      const enCol = document.getElementById('s1-en-col');
+      const progress = document.getElementById('s1-progress');
+
+      progress.textContent = `${p1State.s1MatchedWords.size} / ${ADJECTIVES.length} Matched`;
+
+      iconCol.innerHTML = ADJECTIVES.map((item) => {
+        const isMatched = p1State.s1MatchedWords.has(item.word);
+        const isSelected = p1State.s1SelectedIconWord === item.word;
+
+        let btnClass =
+          'w-full py-2.5 px-4 rounded-2xl border-2 text-4xl sm:text-5xl flex items-center justify-center gap-2 transition-all ';
+        if (isMatched) {
+          btnClass += 'bg-emerald-50 border-[#2ecc71] opacity-75 cursor-default';
+        } else if (isSelected) {
+          btnClass +=
+            'bg-[#fff3dd] border-[#e67e22] ring-2 ring-[#e67e22] scale-[1.02] cursor-pointer';
+        } else {
+          btnClass +=
+            'bg-white border-slate-200 hover:border-[#e67e22] hover:bg-orange-50/40 cursor-pointer';
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="selectS1Icon('${item.word}')"
+            ${isMatched ? 'disabled' : ''}
+            class="${btnClass}"
+          >
+            ${isMatched ? '<span class="text-xl sm:text-2xl">✅</span>' : ''}
+            <span>${item.emoji}</span>
+          </button>
+        `;
+      }).join('');
+
+      enCol.innerHTML = p1State.s1WordOrder
+        .map((item) => {
+          const isMatched = p1State.s1MatchedWords.has(item.word);
+
+          let cardClass =
+            'w-full py-2.5 px-3 sm:px-4 rounded-2xl border-2 font-bold text-lg sm:text-xl flex items-center justify-between transition-all ';
+          if (isMatched) {
+            cardClass += 'bg-emerald-50 border-[#2ecc71] text-emerald-700 opacity-75';
+          } else {
+            cardClass +=
+              'bg-white border-slate-200 hover:border-[#3498db] hover:bg-blue-50/40 text-[#2c3e50]';
+          }
+
+          return `
+            <div class="${cardClass}">
+              <button
+                type="button"
+                onclick="selectS1Word('${item.word}')"
+                ${isMatched ? 'disabled' : ''}
+                class="flex-1 text-left py-1 pr-2 cursor-pointer disabled:cursor-default"
+              >
+                ${isMatched ? '✅ ' : ''}${item.word}
+              </button>
+              <button
+                type="button"
+                onclick="speakText('${item.word}')"
+                title="Listen"
+                class="push-btn shrink-0 py-1.5 px-2.5 rounded-xl bg-[#ff78ae] hover:bg-[#e06194] text-white text-xs sm:text-sm font-bold shadow-[0_2px_0_#d64d8a] flex items-center gap-1"
+              >
+                <span>🔊</span>
+                <span class="hidden sm:inline">Listen</span>
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+
+      if (p1State.s1MatchedWords.size === ADJECTIVES.length) {
+        document.getElementById('s1-next-wrap').classList.remove('hidden');
+      }
+    }
+
+    function selectS1Icon(iconWord) {
+      if (p1State.s1MatchedWords.has(iconWord)) return;
+      p1State.s1SelectedIconWord = iconWord;
+      renderStage1();
+    }
+
+    function selectS1Word(word) {
+      if (p1State.s1MatchedWords.has(word)) return;
+      if (!p1State.s1SelectedIconWord) {
+        showMatchingToast(false);
+        return;
+      }
+
+      if (p1State.s1SelectedIconWord === word) {
+        p1State.s1MatchedWords.add(word);
+        p1State.s1SelectedIconWord = null;
+        showMatchingToast(true);
+      } else {
+        p1State.s1MissedWords.add(p1State.s1SelectedIconWord);
+        p1State.s1SelectedIconWord = null;
+        showMatchingToast(false);
+      }
+      renderStage1();
+    }
+
+    // ---------------------------------------------------------
+    // 7. STAGE 2: TOP SUBJECTS -> BOTTOM BE-VERBS MATCHING
+    // ---------------------------------------------------------
+    function initStage2() {
+      p1State.s2SelectedSubjectId = null;
+      p1State.s2MatchedIds = new Set();
+      p1State.s2MissedIds = new Set();
+      p1State.s2SubjectOrder = shuffleArray(STAGE2_SUBJECTS);
+      document.getElementById('s2-next-wrap').classList.add('hidden');
+      renderStage2();
+    }
+
+    function renderStage2() {
+      const grid = document.getElementById('s2-subjects-grid');
+      const progress = document.getElementById('s2-progress');
+      const selectedLabel = document.getElementById('s2-selected-label');
+
+      progress.textContent = `${p1State.s2MatchedIds.size} / ${STAGE2_SUBJECTS.length} Matched`;
+
+      const activeSub = STAGE2_SUBJECTS.find((s) => s.id === p1State.s2SelectedSubjectId);
+      selectedLabel.textContent = activeSub ? `Selected: "${activeSub.label}"` : '';
+
+      grid.innerHTML = p1State.s2SubjectOrder
+        .map((sub) => {
+          const isMatched = p1State.s2MatchedIds.has(sub.id);
+          const isSelected = p1State.s2SelectedSubjectId === sub.id;
+
+          let cls =
+            'py-3 px-2.5 rounded-2xl border-2 font-bold text-base sm:text-lg text-center transition-all ';
+          if (isMatched) {
+            cls += 'bg-emerald-50 border-[#2ecc71] text-emerald-700 opacity-75 cursor-default';
+          } else if (isSelected) {
+            cls +=
+              'bg-[#fff3dd] border-[#e67e22] text-[#d35400] ring-2 ring-[#e67e22] scale-[1.02] cursor-pointer';
+          } else {
+            cls +=
+              'bg-white border-slate-200 hover:border-[#e67e22] text-[#2c3e50] cursor-pointer';
+          }
+
+          return `
+            <button
+              type="button"
+              onclick="selectStage2Subject('${sub.id}')"
+              ${isMatched ? 'disabled' : ''}
+              class="${cls}"
+            >
+              ${isMatched ? `✅ ${sub.label} (${sub.be})` : sub.label}
+            </button>
+          `;
+        })
+        .join('');
+
+      if (p1State.s2MatchedIds.size === STAGE2_SUBJECTS.length) {
+        document.getElementById('s2-next-wrap').classList.remove('hidden');
+      }
+    }
+
+    function selectStage2Subject(id) {
+      if (p1State.s2MatchedIds.has(id)) return;
+      p1State.s2SelectedSubjectId = id;
+      renderStage2();
+    }
+
+    function selectStage2Be(beVerb) {
+      if (!p1State.s2SelectedSubjectId) {
+        showMatchingToast(false);
+        return;
+      }
+
+      const sub = STAGE2_SUBJECTS.find((s) => s.id === p1State.s2SelectedSubjectId);
+      if (!sub) return;
+
+      if (sub.be === beVerb) {
+        p1State.s2MatchedIds.add(sub.id);
+        p1State.s2SelectedSubjectId = null;
+        showMatchingToast(true);
+      } else {
+        p1State.s2MissedIds.add(sub.id);
+        p1State.s2SelectedSubjectId = null;
+        showMatchingToast(false);
+      }
+      renderStage2();
+    }
+
+    // ---------------------------------------------------------
+    // 8. STAGE 3: BUILD THE SENTENCE
+    // ---------------------------------------------------------
+    function initStage3() {
+      p1State.s3Index = 0;
+      p1State.s3SelectedBe = null;
+      p1State.s3SelectedAdj = null;
+      p1State.s3Answered = false;
+      p1State.s3CorrectCount = 0;
+      p1State.s3MissedItems = [];
+      renderStage3Question();
+    }
+
+    function generateAdjOptions(correctAdj) {
+      const others = ADJECTIVES.map((a) => a.word).filter((w) => w !== correctAdj);
+      const picked = shuffleArray(others).slice(0, 2);
+      return shuffleArray([correctAdj, ...picked]);
+    }
+
+    function renderStage3Question() {
+      const q = STAGE3_QUESTIONS[p1State.s3Index];
+      const total = STAGE3_QUESTIONS.length;
+
+      p1State.s3SelectedBe = null;
+      p1State.s3SelectedAdj = null;
+      p1State.s3Answered = false;
+      p1State.s3CurrentAdjOptions = generateAdjOptions(q.adj);
+
+      document.getElementById('s3-current-num').textContent = p1State.s3Index + 1;
+      document.getElementById('s3-total-num').textContent = total;
+      document.getElementById('s3-progress-bar').style.width = `${((p1State.s3Index + 1) / total) * 100}%`;
+
+      document.getElementById('s3-emoji-hint').textContent = q.emoji;
+      document.getElementById('s3-subject').textContent = q.subject;
+      document.getElementById('s3-tail').textContent = q.tail;
+
+      const slotBe = document.getElementById('s3-slot-be');
+      slotBe.textContent = '?';
+      slotBe.className =
+        'min-w-[74px] sm:min-w-[88px] px-3 py-1 rounded-xl border-2 border-dashed border-[#3498db] bg-blue-50/70 text-[#3498db]';
+
+      const slotAdj = document.getElementById('s3-slot-adj');
+      slotAdj.textContent = '?';
+      slotAdj.className =
+        'min-w-[116px] sm:min-w-[140px] px-3 py-1 rounded-xl border-2 border-dashed border-[#e67e22] bg-orange-50/70 text-[#e67e22]';
+
+      document.querySelectorAll('.s3-be-btn').forEach((btn) => {
+        btn.disabled = false;
+        btn.className =
+          's3-be-btn push-btn py-3 px-2 rounded-xl bg-white border-2 border-slate-300 hover:border-[#3498db] font-bold text-xl text-[#2c3e50] shadow-[0_3px_0_#cbd5e1]';
+      });
+
+      const adjWrap = document.getElementById('s3-adj-choices');
+      adjWrap.innerHTML = p1State.s3CurrentAdjOptions
+        .map(
+          (adjWord) => `
+          <button
+            type="button"
+            onclick="selectS3Adj('${adjWord}')"
+            data-adj="${adjWord}"
+            class="s3-adj-btn push-btn py-3 px-2 rounded-xl bg-white border-2 border-slate-300 hover:border-[#e67e22] font-bold text-lg sm:text-xl text-[#2c3e50] shadow-[0_3px_0_#cbd5e1]"
+          >
+            ${adjWord}
+          </button>
+        `
+        )
+        .join('');
+
+      const checkBtn = document.getElementById('s3-check-btn');
+      checkBtn.disabled = true;
+      checkBtn.className =
+        'min-w-[200px] py-3.5 px-8 rounded-full font-bold text-lg bg-slate-200 text-slate-400 cursor-not-allowed transition-all';
+
+      document.getElementById('s3-result-bar').classList.add('hidden');
+    }
+
+    function updateS3CheckButtonState() {
+      const checkBtn = document.getElementById('s3-check-btn');
+      if (p1State.s3SelectedBe && p1State.s3SelectedAdj && !p1State.s3Answered) {
+        checkBtn.disabled = false;
+        checkBtn.className =
+          'push-btn min-w-[200px] py-3.5 px-8 rounded-full font-bold text-lg bg-[#e67e22] hover:bg-[#d35400] text-white shadow-[0_4px_0_#b94a00] cursor-pointer transition-all';
+      } else {
+        checkBtn.disabled = true;
+        checkBtn.className =
+          'min-w-[200px] py-3.5 px-8 rounded-full font-bold text-lg bg-slate-200 text-slate-400 cursor-not-allowed transition-all';
+      }
+    }
+
+    function selectS3Be(beWord) {
+      if (p1State.s3Answered) return;
+      p1State.s3SelectedBe = beWord;
+
+      const slotBe = document.getElementById('s3-slot-be');
+      slotBe.textContent = beWord;
+      slotBe.className =
+        'min-w-[74px] sm:min-w-[88px] px-3 py-1 rounded-xl border-2 border-solid border-[#3498db] bg-blue-50 text-[#2980b9]';
+
+      document.querySelectorAll('.s3-be-btn').forEach((btn) => {
+        if (btn.dataset.be === beWord) {
+          btn.className =
+            's3-be-btn push-btn py-3 px-2 rounded-xl bg-blue-50 border-2 border-[#3498db] font-bold text-xl text-[#2980b9] ring-2 ring-[#3498db]';
+        } else {
+          btn.className =
+            's3-be-btn push-btn py-3 px-2 rounded-xl bg-white border-2 border-slate-300 hover:border-[#3498db] font-bold text-xl text-[#2c3e50] shadow-[0_3px_0_#cbd5e1]';
+        }
+      });
+
+      updateS3CheckButtonState();
+    }
+
+    function selectS3Adj(adjWord) {
+      if (p1State.s3Answered) return;
+      p1State.s3SelectedAdj = adjWord;
+
+      const slotAdj = document.getElementById('s3-slot-adj');
+      slotAdj.textContent = adjWord;
+      slotAdj.className =
+        'min-w-[116px] sm:min-w-[140px] px-3 py-1 rounded-xl border-2 border-solid border-[#e67e22] bg-orange-50 text-[#d35400]';
+
+      document.querySelectorAll('.s3-adj-btn').forEach((btn) => {
+        if (btn.dataset.adj === adjWord) {
+          btn.className =
+            's3-adj-btn push-btn py-3 px-2 rounded-xl bg-orange-50 border-2 border-[#e67e22] font-bold text-lg sm:text-xl text-[#d35400] ring-2 ring-[#e67e22]';
+        } else {
+          btn.className =
+            's3-adj-btn push-btn py-3 px-2 rounded-xl bg-white border-2 border-slate-300 hover:border-[#e67e22] font-bold text-lg sm:text-xl text-[#2c3e50] shadow-[0_3px_0_#cbd5e1]';
+        }
+      });
+
+      updateS3CheckButtonState();
+    }
+
+    function checkStage3Answer() {
+      if (!p1State.s3SelectedBe || !p1State.s3SelectedAdj || p1State.s3Answered) return;
+      p1State.s3Answered = true;
+
+      const q = STAGE3_QUESTIONS[p1State.s3Index];
+      const isCorrect = p1State.s3SelectedBe === q.be && p1State.s3SelectedAdj === q.adj;
+      const fullSentence = `${q.subject} ${q.be} ${q.adj}${q.tail}`;
+
+      document.querySelectorAll('.s3-be-btn, .s3-adj-btn').forEach((btn) => {
+        btn.disabled = true;
+      });
+      updateS3CheckButtonState();
+
+      const resultBar = document.getElementById('s3-result-bar');
+      const resultStatus = document.getElementById('s3-result-status');
+      const resultSentence = document.getElementById('s3-result-sentence');
+      const nextBtn = document.getElementById('s3-next-btn');
+
+      resultBar.classList.remove('hidden');
+      resultSentence.textContent = fullSentence;
+
+      if (isCorrect) {
+        p1State.s3CorrectCount++;
+        resultBar.className = 'rounded-2xl p-4 sm:p-5 border-2 border-[#2ecc71] bg-emerald-50';
+        resultStatus.className = 'font-bold text-xl flex items-center gap-2 text-emerald-700';
+        resultStatus.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Correct! 🎉</span>';
+      } else {
+        p1State.s3MissedItems.push({
+          prompt: `${q.emoji} ${q.subject} ___ ___${q.tail}`,
+          userAnswer: `${q.subject} ${p1State.s3SelectedBe} ${p1State.s3SelectedAdj}${q.tail}`,
+          correctAnswer: fullSentence,
+          explanation: q.explanation,
+        });
+        resultBar.className = 'rounded-2xl p-4 sm:p-5 border-2 border-[#e74c3c] bg-rose-50';
+        resultStatus.className = 'font-bold text-xl flex items-center gap-2 text-rose-700';
+        resultStatus.innerHTML = '<i class="fa-solid fa-circle-xmark"></i><span>Not quite! 😅</span>';
+      }
+
+      const isLast = p1State.s3Index === STAGE3_QUESTIONS.length - 1;
+      nextBtn.querySelector('span').textContent = isLast ? 'Finish Part 1' : 'Next';
+    }
+
+    function speakStage3Sentence() {
+      const q = STAGE3_QUESTIONS[p1State.s3Index];
+      speakText(`${q.subject} ${q.be} ${q.adj}${q.tail}`);
+    }
+
+    function nextStage3Question() {
+      if (p1State.s3Index < STAGE3_QUESTIONS.length - 1) {
+        p1State.s3Index++;
+        renderStage3Question();
+      } else {
+        showPart1Completion();
+      }
+    }
+
+    function showPart1Completion() {
+      document.getElementById('p1-stage-1').classList.add('hidden');
+      document.getElementById('p1-stage-2').classList.add('hidden');
+      document.getElementById('p1-stage-3').classList.add('hidden');
+      const completeSec = document.getElementById('p1-complete-screen');
+      completeSec.classList.remove('hidden');
+
+      const s1Score = Math.max(0, ADJECTIVES.length - p1State.s1MissedWords.size);
+      const s2Score = Math.max(0, STAGE2_SUBJECTS.length - p1State.s2MissedIds.size);
+      const s3Score = p1State.s3CorrectCount;
+
+      const totalScore = s1Score + s2Score + s3Score;
+      const totalMax = ADJECTIVES.length + STAGE2_SUBJECTS.length + STAGE3_QUESTIONS.length;
+
+      document.getElementById('p1-final-score').textContent = totalScore;
+      document.getElementById('p1-final-total').textContent = totalMax;
+
+      const allMistakes = [];
+
+      p1State.s1MissedWords.forEach((word) => {
+        const adjObj = ADJECTIVES.find((a) => a.word === word);
+        if (adjObj) {
+          allMistakes.push({
+            stage: 'Stage 1 (Adjectives)',
+            question: `${adjObj.word} ↔ ?`,
+            answer: `${adjObj.emoji} ${adjObj.word}`,
+            explanation: `"${adjObj.word}" は「${adjObj.jp}」を表す形容詞です。`,
+          });
+        }
+      });
+
+      p1State.s2MissedIds.forEach((id) => {
+        const subObj = STAGE2_SUBJECTS.find((s) => s.id === id);
+        if (subObj) {
+          allMistakes.push({
+            stage: 'Stage 2 (Subject + be)',
+            question: `${subObj.label} + ?`,
+            answer: `${subObj.label} ${subObj.be}`,
+            explanation: subObj.explanation,
+          });
+        }
+      });
+
+      p1State.s3MissedItems.forEach((m) => {
+        allMistakes.push({
+          stage: 'Stage 3 (Sentences)',
+          question: `${m.prompt} (Your answer: ${m.userAnswer})`,
+          answer: m.correctAnswer,
+          explanation: m.explanation,
+        });
+      });
+
+      const perfectBanner = document.getElementById('p1-perfect-banner');
+      const missedSection = document.getElementById('p1-missed-section');
+      const missedList = document.getElementById('p1-missed-list');
+
+      if (allMistakes.length === 0) {
+        perfectBanner.classList.remove('hidden');
+        missedSection.classList.add('hidden');
+      } else {
+        perfectBanner.classList.add('hidden');
+        missedSection.classList.remove('hidden');
+        missedList.innerHTML = allMistakes
+          .map(
+            (item) => `
+            <div class="bg-rose-50/70 border-2 border-rose-200 rounded-2xl p-4 space-y-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#e74c3c]">${item.stage}</span>
+              <p class="font-bold text-slate-700 text-base">${item.question}</p>
+              <p class="font-bold text-emerald-700 text-base">✅ Correct: ${item.answer}</p>
+              <p class="text-sm text-slate-600 font-medium">${item.explanation}</p>
+            </div>
+          `
+          )
+          .join('');
+      }
+    }
+
+    function restartPart1All() {
+      initStage1();
+      initStage2();
+      initStage3();
+      goToStage(1);
+    }
+
+    // ---------------------------------------------------------
+    // 9. PART 2: STORY READING & COMPREHENSION
+    // ---------------------------------------------------------
+    const p2State = {
+      activeStoryIndex: 0,
+      grammarHighlightOn: false,
+      userAnswers: STORIES.map((s) => new Array(s.questions.length).fill(null)),
+    };
+
+    function renderStoryPills() {
+      const container = document.getElementById('story-selector-pills');
+      const overall = document.getElementById('p2-overall-progress');
+
+      let completedStories = 0;
+      STORIES.forEach((st, idx) => {
+        const allAnswered = p2State.userAnswers[idx].every((ans) => ans !== null);
+        if (allAnswered) completedStories++;
+      });
+
+      overall.textContent = `Stories: ${completedStories} / ${STORIES.length} Done`;
+
+      container.innerHTML = STORIES.map((st, idx) => {
+        const isActive = idx === p2State.activeStoryIndex;
+        const isDone = p2State.userAnswers[idx].every((ans) => ans !== null);
+
+        let cls = 'py-2 px-4 rounded-full font-bold text-xs sm:text-sm border-2 transition-all ';
+        if (isActive) {
+          cls += 'bg-[#e67e22] text-white border-[#d35400] shadow-sm';
+        } else if (isDone) {
+          cls += 'bg-emerald-50 text-emerald-700 border-[#2ecc71]';
+        } else {
+          cls += 'bg-white text-slate-600 border-[#f5deb3] hover:border-[#e67e22]';
+        }
+
+        return `
+          <button type="button" onclick="selectStory(${idx})" class="${cls}">
+            ${isDone && !isActive ? '✅ ' : ''}${st.shortLabel}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectStory(idx) {
+      p2State.activeStoryIndex = idx;
+      document.getElementById('p2-complete-screen').classList.add('hidden');
+      document.getElementById('p2-story-card').classList.remove('hidden');
+      renderStoryPills();
+      renderActiveStory();
+    }
+
+    function toggleGrammarHighlights() {
+      p2State.grammarHighlightOn = !p2State.grammarHighlightOn;
+      const btn = document.getElementById('btn-grammar-hl');
+      const legend = document.getElementById('grammar-legend');
+
+      if (p2State.grammarHighlightOn) {
+        btn.innerHTML = '<i class="fa-solid fa-highlighter"></i><span>Grammar Highlights: ON</span>';
+        btn.className =
+          'push-btn py-2 px-4 rounded-full bg-[#805ad5] border-2 border-[#6b46c1] text-white font-bold text-xs sm:text-sm shadow-[0_2px_0_#6b46c1] flex items-center gap-1.5';
+        legend.classList.remove('hidden');
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-highlighter"></i><span>Grammar Highlights: OFF</span>';
+        btn.className =
+          'push-btn py-2 px-4 rounded-full bg-white border-2 border-[#805ad5] text-[#6b21a8] hover:bg-purple-50 font-bold text-xs sm:text-sm shadow-[0_2px_0_#805ad5] flex items-center gap-1.5';
+        legend.classList.add('hidden');
+      }
+      renderActiveStory();
+    }
+
+    function renderActiveStory() {
+      const idx = p2State.activeStoryIndex;
+      const story = STORIES[idx];
+      const answers = p2State.userAnswers[idx];
+
+      document.getElementById('story-badge').textContent = `STORY ${idx + 1} OF ${STORIES.length}`;
+      document.getElementById('story-title').textContent = story.title;
+
+      const textEl = document.getElementById('story-english');
+      if (p2State.grammarHighlightOn) {
+        textEl.innerHTML = story.highlightedHtml;
+      } else {
+        textEl.textContent = story.text;
+      }
+
+      const answeredCount = answers.filter((a) => a !== null).length;
+      document.getElementById('story-q-status').textContent = `${answeredCount} / ${story.questions.length} Answered`;
+
+      const qContainer = document.getElementById('story-questions-container');
+      qContainer.innerHTML = story.questions
+        .map((qObj, qIdx) => {
+          const chosen = answers[qIdx];
+          const isAnswered = chosen !== null;
+
+          const choicesHtml = qObj.choices
+            .map((choiceText, cIdx) => {
+              let btnCls =
+                'w-full text-left py-3 px-4 rounded-xl border-2 font-bold text-base sm:text-lg transition-all flex items-center justify-between ';
+              let badge = '';
+
+              if (!isAnswered) {
+                btnCls +=
+                  'bg-white border-slate-200 hover:border-[#3498db] hover:bg-blue-50/40 text-[#2c3e50] cursor-pointer';
+              } else if (cIdx === qObj.answer) {
+                btnCls += 'bg-emerald-50 border-[#2ecc71] text-emerald-800 cursor-default';
+                badge = '<span>✅</span>';
+              } else if (cIdx === chosen) {
+                btnCls += 'bg-rose-50 border-[#e74c3c] text-rose-800 cursor-default';
+                badge = '<span>❌</span>';
+              } else {
+                btnCls += 'bg-slate-50 border-slate-200 text-slate-400 cursor-default';
+              }
+
+              return `
+                <button
+                  type="button"
+                  onclick="answerStoryQuestion(${qIdx}, ${cIdx})"
+                  ${isAnswered ? 'disabled' : ''}
+                  class="${btnCls}"
+                >
+                  <span>${choiceText}</span>
+                  ${badge}
+                </button>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="bg-white rounded-2xl border-2 border-[#f5deb3] p-4 sm:p-5 space-y-3">
+              <p class="font-bold text-lg sm:text-xl text-[#2c3e50]">
+                Q${qIdx + 1}. ${qObj.q}
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${choicesHtml}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      document.getElementById('btn-prev-story').disabled = idx === 0;
+      const isLastStory = idx === STORIES.length - 1;
+      document.getElementById('btn-next-story-label').textContent = isLastStory
+        ? 'Finish Part 2'
+        : 'Next Story';
+    }
+
+    function answerStoryQuestion(qIdx, choiceIdx) {
+      const sIdx = p2State.activeStoryIndex;
+      if (p2State.userAnswers[sIdx][qIdx] !== null) return;
+
+      p2State.userAnswers[sIdx][qIdx] = choiceIdx;
+      renderStoryPills();
+      renderActiveStory();
+    }
+
+    function speakStory() {
+      const story = STORIES[p2State.activeStoryIndex];
+      speakText(story.text);
+    }
+
+    function changeStory(delta) {
+      const nextIdx = p2State.activeStoryIndex + delta;
+      if (nextIdx >= 0 && nextIdx < STORIES.length) {
+        selectStory(nextIdx);
+      }
+    }
+
+    function handleNextOrFinishStory() {
+      if (p2State.activeStoryIndex < STORIES.length - 1) {
+        changeStory(1);
+      } else {
+        showPart2Completion();
+      }
+    }
+
+    function showPart2Completion() {
+      document.getElementById('p2-story-card').classList.add('hidden');
+      const completeSec = document.getElementById('p2-complete-screen');
+      completeSec.classList.remove('hidden');
+
+      let correctCount = 0;
+      let totalCount = 0;
+      const mistakes = [];
+
+      STORIES.forEach((st, sIdx) => {
+        st.questions.forEach((qObj, qIdx) => {
+          totalCount++;
+          const userChoice = p2State.userAnswers[sIdx][qIdx];
+          if (userChoice === qObj.answer) {
+            correctCount++;
+          } else {
+            mistakes.push({
+              storyTitle: `Story ${st.id}: ${st.title}`,
+              question: qObj.q,
+              userAnswer: userChoice !== null ? qObj.choices[userChoice] : '(Unanswered)',
+              correctAnswer: qObj.choices[qObj.answer],
+              explanation: qObj.explanation,
+            });
+          }
+        });
+      });
+
+      document.getElementById('p2-final-score').textContent = correctCount;
+      document.getElementById('p2-final-total').textContent = totalCount;
+
+      const perfectBanner = document.getElementById('p2-perfect-banner');
+      const missedSection = document.getElementById('p2-missed-section');
+      const missedList = document.getElementById('p2-missed-list');
+
+      if (mistakes.length === 0) {
+        perfectBanner.classList.remove('hidden');
+        missedSection.classList.add('hidden');
+      } else {
+        perfectBanner.classList.add('hidden');
+        missedSection.classList.remove('hidden');
+        missedList.innerHTML = mistakes
+          .map(
+            (m) => `
+            <div class="bg-rose-50/70 border-2 border-rose-200 rounded-2xl p-4 space-y-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#e74c3c]">${m.storyTitle}</span>
+              <p class="font-bold text-slate-800 text-base">${m.question}</p>
+              <p class="text-sm font-bold text-rose-700">Your answer: ${m.userAnswer}</p>
+              <p class="text-sm font-bold text-emerald-700">✅ Correct: ${m.correctAnswer}</p>
+              <p class="text-sm text-slate-600 font-medium">${m.explanation}</p>
+            </div>
+          `
+          )
+          .join('');
+      }
+    }
+
+    function restartPart2All() {
+      p2State.activeStoryIndex = 0;
+      p2State.userAnswers = STORIES.map((s) => new Array(s.questions.length).fill(null));
+      selectStory(0);
+    }
+
+    // ---------------------------------------------------------
+    // 10. PURE BLACK & WHITE WORKSHEET PRINT
+    // ---------------------------------------------------------
+    function printWorksheet(partType) {
+      const titleEl = document.getElementById('p-title');
+      const bodyEl = document.getElementById('p-body');
+
+      if (partType === 'part1') {
+        titleEl.textContent = 'Part 1: Worksheet';
+
+        const shuffledWordList = [
+          ADJECTIVES[3].word, ADJECTIVES[7].word, ADJECTIVES[0].word, ADJECTIVES[9].word, ADJECTIVES[2].word,
+          ADJECTIVES[6].word, ADJECTIVES[1].word, ADJECTIVES[8].word, ADJECTIVES[4].word, ADJECTIVES[5].word
+        ];
+
+        const section2Subjects = [
+          'I', 'You', 'He', 'She', 'Mr. Green',
+          'Spot', 'Ken and Tom', 'The cats', 'We', 'My parents'
+        ];
+
+        const shuffledWordBank = shuffleArray(ADJECTIVES.map((a) => a.word));
+
+        bodyEl.innerHTML = `
+          <div class="p-section">
+            <div style="font-weight: 800; font-size: 11pt; margin-bottom: 4px;">
+              1. Adjectives (顔の横に単語を書くか、右の単語と線で結ぼう)
+            </div>
+            <div style="width: 100%; max-width: 480px; margin: 0 auto; font-size: 10.5pt;">
+              ${ADJECTIVES.map(
+                (a, i) => `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
+                  <div style="display: flex; align-items: center; gap: 6px; min-width: 220px;">
+                    <span style="min-width: 28px;">(${i + 1})</span>
+                    <span style="font-size: 13pt;">${a.emoji}</span>
+                    <span class="p-blank" style="min-width: 120px;"></span>
+                    <span style="font-size: 12pt; margin-left: 4px;">&bull;</span>
+                  </div>
+                  <span style="flex: 1;"></span>
+                  <div style="display: flex; align-items: center; gap: 8px; min-width: 135px;">
+                    <span style="font-size: 12pt;">&bull;</span>
+                    <strong>${shuffledWordList[i]}</strong>
+                  </div>
+                </div>`
+              ).join('')}
+            </div>
+          </div>
+
+          <div class="p-section" style="border-top: 1px dashed #000; padding-top: 6px;">
+            <div style="font-weight: 800; font-size: 11pt; margin-bottom: 4px;">
+              2. Subject &amp; be-verb (主語に合うbe動詞に○をつけよう)
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; max-width: 560px; margin: 0 auto; font-size: 10.5pt;">
+              ${section2Subjects
+                .map(
+                  (subj, idx) => `
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span>(${idx + 1}) <strong>${subj}</strong></span>
+                  <span>( &nbsp;am &nbsp;/&nbsp; is &nbsp;/&nbsp; are &nbsp; )</span>
+                </div>`
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="p-section" style="border-top: 1px dashed #000; padding-top: 6px;">
+            <div style="font-weight: 800; font-size: 11pt; margin-bottom: 4px;">
+              3. Write the Sentence (アイコンを見て、正しい文を書こう)
+            </div>
+            <div class="p-wordbank">
+              <strong>Word Bank:</strong> &nbsp;
+              ${shuffledWordBank.join(' &nbsp;/&nbsp; ')}
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px;">
+              ${STAGE3_QUESTIONS.map(
+                (q, idx) => `
+                <div style="font-size: 10.5pt;">
+                  (${idx + 1}) <span style="font-size: 12.5pt;">${q.emoji}</span>
+                  <strong>${q.subject}</strong>
+                  <span class="p-blank" style="min-width: 42px;"></span>
+                  <span class="p-blank" style="min-width: 76px;"></span>${q.tail}
+                </div>`
+              ).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        titleEl.textContent = 'Part 2: Reading Worksheet';
+
+        bodyEl.innerHTML = STORIES.map(
+          (st, stIdx) => `
+          <div class="p-section" style="${stIdx > 0 ? 'border-top: 1px dashed #000; padding-top: 6px;' : ''}">
+            <div style="font-weight: 800; font-size: 11pt; margin-bottom: 3px;">
+              Story ${st.id}: ${st.title}
+            </div>
+            <p style="font-size: 10pt; margin: 0 0 5px 0; line-height: 1.38;">
+              ${st.text}
+            </p>
+            ${st.questions
+              .map(
+                (qItem, qIdx) => `
+              <div style="margin-bottom: 3px; font-size: 9.5pt;">
+                <div><strong>Q${qIdx + 1}. ${qItem.q}</strong></div>
+                <div style="margin-left: 12px;">
+                  ${qItem.choices.map((c) => `□ ${c}`).join(' &nbsp;&nbsp;&nbsp; ')}
+                </div>
+              </div>`
+              )
+              .join('')}
+          </div>`
+        ).join('');
+      }
+
+      window.print();
+    }
+
+    // ---------------------------------------------------------
+    // 11. INITIALIZATION
+    // ---------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initStage1();
+      initStage2();
+      initStage3();
+      goToStage(1);
+
+      renderStoryPills();
+      renderActiveStory();
+    });
+  </script>
+</body>
+</html>
